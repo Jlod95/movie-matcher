@@ -1,18 +1,23 @@
-"""Read a film's "Starring" list (in billing order) from its English Wikipedia
-infobox, caching the raw API response on disk."""
+"""Read a film's "Starring" list (in billing order) and plot summary from its
+English Wikipedia article, caching the raw API responses on disk."""
 
 import json
 import re
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import httpx
 
 API_URL = "https://en.wikipedia.org/w/api.php"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = PROJECT_ROOT / "data" / "raw" / "wikipedia"
+PLOT_CACHE_DIR = CACHE_DIR / "plots"
 USER_AGENT = "movie-matcher/0.1 (https://github.com/Jlod95; portfolio project) httpx"
 TIMEOUT = httpx.Timeout(10.0, read=60.0)
+
+# Section names tried in order for the plot; the lead section is the fallback.
+PLOT_SECTIONS = ("plot", "synopsis", "premise")
+HEADING = re.compile(r"^(=+)\s*(.*?)\s*\1\s*$", flags=re.MULTILINE)
 
 # Templates whose parameters are list items, e.g. {{ubl|A|B}} or {{plainlist|* A}}.
 LIST_TEMPLATES = {
@@ -32,6 +37,11 @@ class WikipediaError(RuntimeError):
     """Raised when the Wikipedia API returns something unexpected."""
 
 
+def title_from_url(url: str) -> str:
+    """'https://en.wikipedia.org/wiki/Forrest_Gump' -> 'Forrest Gump'"""
+    return unquote(url.rsplit("/wiki/", 1)[1]).replace("_", " ")
+
+
 def fetch_starring(wikipedia_title: str) -> list[str]:
     """Return the infobox "starring" names for a film, in order ([] if none).
 
@@ -49,18 +59,74 @@ def fetch_starring(wikipedia_title: str) -> list[str]:
     return parse_starring(raw["parse"]["wikitext"])
 
 
+def fetch_plot(wikipedia_title: str) -> str:
+    """Return the plain text of the film's Plot section ("" if none found).
+
+    Falls back to a Synopsis or Premise section, then to the lead section.
+    Reads data/raw/wikipedia/plots/{title}.json if it exists; otherwise fetches
+    the article as plain text (Wikipedia's TextExtracts) and saves it there first.
+    """
+    cache_file = PLOT_CACHE_DIR / f"{quote(wikipedia_title, safe='')}.json"
+    if cache_file.exists():
+        raw = json.loads(cache_file.read_text(encoding="utf-8"))
+    else:
+        raw = _api_get(
+            {
+                "action": "query",
+                "prop": "extracts",
+                "explaintext": 1,
+                "exsectionformat": "wiki",
+                "titles": wikipedia_title,
+            },
+            wikipedia_title,
+        )
+        page = raw["query"]["pages"][0]
+        if page.get("missing") or page.get("invalid"):
+            raise WikipediaError(f"No Wikipedia page called {wikipedia_title!r}")
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        with cache_file.open("w", encoding="utf-8", newline="\n") as f:
+            json.dump(raw, f, ensure_ascii=False, indent=2)
+    return extract_plot(raw["query"]["pages"][0].get("extract", ""))
+
+
+def extract_plot(text: str) -> str:
+    """Pick the plot section out of a plain-text article with "== Heading ==" lines."""
+    # sections[0] is the lead; then (level, heading, body) for each heading.
+    parts = HEADING.split(text)
+    lead = parts[0]
+    sections = [
+        (len(parts[i]), parts[i + 1].casefold(), parts[i + 2])
+        for i in range(1, len(parts), 3)
+    ]
+
+    for wanted in PLOT_SECTIONS:
+        for i, (level, heading, body) in enumerate(sections):
+            if level == 2 and heading.startswith(wanted):
+                # Include subsections (=== Part one === etc.) up to the next "==".
+                bodies = [body]
+                for sub_level, _, sub_body in sections[i + 1 :]:
+                    if sub_level <= 2:
+                        break
+                    bodies.append(sub_body)
+                return _clean("\n".join(bodies))
+    return _clean(lead)
+
+
+def _clean(text: str) -> str:
+    paragraphs = [" ".join(line.split()) for line in text.split("\n")]
+    return "\n".join(p for p in paragraphs if p)
+
+
 def _fetch_lead_wikitext(title: str) -> dict:
+    return _api_get(
+        {"action": "parse", "page": title, "prop": "wikitext", "section": 0}, title
+    )
+
+
+def _api_get(params: dict, title: str) -> dict:
     response = httpx.get(
         API_URL,
-        params={
-            "action": "parse",
-            "page": title,
-            "prop": "wikitext",
-            "section": 0,
-            "redirects": 1,
-            "format": "json",
-            "formatversion": 2,
-        },
+        params={**params, "redirects": 1, "format": "json", "formatversion": 2},
         headers={"User-Agent": USER_AGENT},
         timeout=TIMEOUT,
     )

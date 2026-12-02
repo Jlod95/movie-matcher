@@ -14,6 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = PROJECT_ROOT / "data" / "raw" / "wikidata"
 USER_AGENT = "movie-matcher/0.1 (https://github.com/Jlod95; portfolio project) httpx"
 TIMEOUT = httpx.Timeout(10.0, read=60.0)
+DETAILS_BATCH_SIZE = 25
 
 # Names: many items now keep their name only in the language-neutral "mul"
 # label (e.g. Christopher Nolan, Forrest Gump), so read "en" and fall back to it.
@@ -38,8 +39,10 @@ ORDER BY DESC(?sitelinks)
 LIMIT {limit}
 """
 
-# One row per (film, property, value). UNION keeps the properties apart so the
-# result doesn't multiply directors x cast x writers.
+# One row per (film, property, value). Voice actors (P725) count as cast.
+# Run in batches: all 200 films at once got cut off mid-response.
+# UNION keeps the properties apart so the result doesn't multiply
+# directors x cast x writers.
 DETAILS_QUERY = """
 SELECT ?film ?prop ?value ?valueLabel ?ordinal WHERE {{
   VALUES ?film {{ {film_ids} }}
@@ -52,6 +55,8 @@ SELECT ?film ?prop ?value ?valueLabel ?ordinal WHERE {{
     OPTIONAL {{ ?statement pq:P1545 ?ordinal . }}
     BIND("cast" AS ?prop)
   }}
+  UNION {{ ?film wdt:P725 ?value . BIND("cast" AS ?prop) }}
+  UNION {{ ?film wdt:P136 ?value . BIND("genres" AS ?prop) }}
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en,mul". }}
 }}
 """
@@ -65,10 +70,11 @@ def fetch_top_films(limit: int = 200) -> list[dict]:
     """Return the `limit` films with the most sitelinks that have an English
     Wikipedia article.
 
-    Each film: {id, label, year, directors, cast, writers, wikipedia_url}, where
-    people are lists of {id, name}. Reads data/raw/wikidata/top_films_{limit}.json
-    if it exists; otherwise runs two SPARQL queries and saves both raw responses
-    there first.
+    Each film: {id, label, year, directors, cast, writers, genres, wikipedia_url},
+    where people and genres are lists of {id, name}. Reads
+    data/raw/wikidata/top_films_{limit}.json if it exists; otherwise runs the
+    SPARQL queries and saves the raw responses there first (details batches
+    merged into one result).
     """
     cache_file = CACHE_DIR / f"top_films_{limit}.json"
     if cache_file.exists():
@@ -76,10 +82,14 @@ def fetch_top_films(limit: int = 200) -> list[dict]:
         return _parse(raw)
 
     top = _sparql(TOP_FILMS_QUERY.format(limit=limit, min_sitelinks=MIN_SITELINKS))
-    film_ids = " ".join(
+    film_ids = [
         "wd:" + _qid(row["film"]["value"]) for row in top["results"]["bindings"]
-    )
-    details = _sparql(DETAILS_QUERY.format(film_ids=film_ids)) if film_ids else None
+    ]
+    details = {"results": {"bindings": []}}
+    for i in range(0, len(film_ids), DETAILS_BATCH_SIZE):
+        batch = " ".join(film_ids[i : i + DETAILS_BATCH_SIZE])
+        result = _sparql(DETAILS_QUERY.format(film_ids=batch))
+        details["results"]["bindings"].extend(result["results"]["bindings"])
     raw = {"top_films": top, "details": details}
 
     cache_file.parent.mkdir(parents=True, exist_ok=True)
@@ -100,7 +110,10 @@ def _sparql(query: str) -> dict:
             f"Wikidata query service returned {response.status_code}: "
             f"{response.text[:200]}"
         )
-    return response.json()
+    try:
+        return response.json()
+    except ValueError as e:  # the service can time out after starting a 200 reply
+        raise WikidataError(f"Wikidata returned incomplete JSON: {e}") from e
 
 
 def _qid(uri: str) -> str:
@@ -119,6 +132,7 @@ def _parse(raw: dict) -> list[dict]:
             "directors": [],
             "cast": [],
             "writers": [],
+            "genres": [],
             "wikipedia_url": row["article"]["value"],
             "sitelinks": int(row["sitelinks"]["value"]),
         }
