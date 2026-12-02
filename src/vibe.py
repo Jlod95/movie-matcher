@@ -5,6 +5,12 @@ longer, so each plot is split into overlapping 250-word chunks, every chunk is
 embedded, and the chunk vectors are averaged and re-normalised. With unit
 vectors, cosine similarity is just the dot product.
 
+Raw plot vectors all point roughly the same way (every plot is "a story about
+people"), so nearly every pair scored 0.75-0.96. Mean-centring subtracts the
+average film vector and re-normalises, so similarity measures how two films
+differ from a typical film in the same direction. The mean is stored in the
+snapshot so any vector compared later is centred the same way.
+
 The vectors are saved as a hash-stamped snapshot: rebuilt only when the plot
 texts (or the model/chunk settings) change.
 """
@@ -22,6 +28,7 @@ MODEL_NAME = "BAAI/bge-small-en-v1.5"
 CHUNK_WORDS = 250
 OVERLAP_WORDS = 50
 EMBED_BATCH_SIZE = 16
+SNAPSHOT_FORMAT = 2  # 2 = adds raw_vectors and mean; bumping it forces a rebuild
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_PATH = PROJECT_ROOT / "data" / "derived" / "vibe.npz"
 
@@ -49,6 +56,7 @@ def plots_hash(plots: dict[str, str]) -> str:
         "model": MODEL_NAME,
         "chunk_words": CHUNK_WORDS,
         "overlap_words": OVERLAP_WORDS,
+        "snapshot_format": SNAPSHOT_FORMAT,
         "plots": plots,
     }
     blob = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
@@ -63,8 +71,22 @@ def _fastembed() -> Embedder:
     return lambda texts: np.array(list(model.embed(texts, batch_size=EMBED_BATCH_SIZE)))
 
 
+def mean_centre(vectors: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Subtract the average vector, then re-normalise. Returns (centred, mean)."""
+    if len(vectors) == 0:
+        return vectors, np.zeros(vectors.shape[1:], dtype=np.float32)
+    mean = vectors.mean(axis=0)
+    return _normalise(vectors - mean), mean
+
+
+def _normalise(vectors: np.ndarray) -> np.ndarray:
+    norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+    return vectors / np.where(norms == 0, 1, norms)  # leave all-zero rows as zero
+
+
 def embed_plots(films: list[dict], embed: Embedder | None = None) -> dict:
-    """Return {"ids", "vectors", "hash"} for every film with a non-empty plot.
+    """Return {"ids", "vectors", "raw_vectors", "mean", "hash"} for every film
+    with a non-empty plot. "vectors" are mean-centred; "raw_vectors" are not.
 
     Loads data/derived/vibe.npz if its hash matches the current plots;
     otherwise embeds them (with fastembed unless `embed` is given) and saves it.
@@ -73,9 +95,10 @@ def embed_plots(films: list[dict], embed: Embedder | None = None) -> dict:
     digest = plots_hash(plots)
 
     if SNAPSHOT_PATH.exists():
-        snapshot = load_snapshot()
-        if snapshot["hash"] == digest:
-            return snapshot
+        with np.load(SNAPSHOT_PATH) as data:
+            stored_hash = str(data["hash"])
+        if stored_hash == digest:
+            return load_snapshot()
 
     embed = embed or _fastembed()
     ids, chunks, owner = [], [], []
@@ -89,16 +112,23 @@ def embed_plots(films: list[dict], embed: Embedder | None = None) -> dict:
     if chunks:
         chunk_vectors = np.asarray(embed(chunks), dtype=np.float32)
         owner = np.array(owner)
-        vectors = np.stack(
-            [chunk_vectors[owner == i].mean(axis=0) for i in range(len(ids))]
+        raw = _normalise(
+            np.stack([chunk_vectors[owner == i].mean(axis=0) for i in range(len(ids))])
         )
-        vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
     else:
-        vectors = np.zeros((0, 0), dtype=np.float32)
+        raw = np.zeros((0, 0), dtype=np.float32)
+    vectors, mean = mean_centre(raw)
 
     SNAPSHOT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(SNAPSHOT_PATH, ids=np.array(ids, dtype=str), vectors=vectors, hash=digest)
-    return {"ids": ids, "vectors": vectors, "hash": digest}
+    np.savez(
+        SNAPSHOT_PATH,
+        ids=np.array(ids, dtype=str),
+        vectors=vectors,
+        raw_vectors=raw,
+        mean=mean,
+        hash=digest,
+    )
+    return load_snapshot()
 
 
 def load_snapshot() -> dict:
@@ -106,12 +136,15 @@ def load_snapshot() -> dict:
         return {
             "ids": [str(i) for i in data["ids"]],
             "vectors": data["vectors"],
+            "raw_vectors": data["raw_vectors"],
+            "mean": data["mean"],
             "hash": str(data["hash"]),
         }
 
 
 def nearest(film_id: str, k: int = 5) -> list[tuple[str, float]]:
-    """The k films whose plots are most similar to `film_id`'s, as (id, cosine)."""
+    """The k films whose plots are most similar to `film_id`'s, as (id, cosine
+    of the mean-centred vectors)."""
     snapshot = load_snapshot()
     ids, vectors = snapshot["ids"], snapshot["vectors"]
     if film_id not in ids:

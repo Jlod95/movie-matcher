@@ -33,13 +33,29 @@ def name(film_id: str) -> str:
     return f"{by_id[film_id]['label']} ({by_id[film_id]['year']})"
 
 
-print("\nNearest by plot:")
+ids = snapshot["ids"]
+rows, cols = np.triu_indices(len(ids), k=1)
+
+
+def pair_similarities(vectors: np.ndarray) -> np.ndarray:
+    """Cosine similarity of every distinct pair (the upper triangle)."""
+    return (vectors @ vectors.T)[rows, cols]
+
+
+print(f"\nPairwise similarity across {len(rows)} pairs:")
+print("                 min    p10  median   p90    max")
+for label, key in [("raw", "raw_vectors"), ("mean-centred", "vectors")]:
+    stats = np.percentile(pair_similarities(snapshot[key]), [0, 10, 50, 90, 100])
+    print(f"  {label:<12}" + "".join(f"{v:7.2f}" for v in stats))
+
+print("\nNearest by plot (mean-centred):")
 for title in [
     "The Matrix",
     "Forrest Gump",
     "Toy Story",
     "The Godfather",
     "The Shining",
+    "The Lion King",
 ]:
     film = next((f for f in films if f["label"] == title), None)
     if film is None:
@@ -50,16 +66,12 @@ for title in [
     )
     print(f"  {name(film['id'])}: {neighbours}")
 
-ids, vectors = snapshot["ids"], snapshot["vectors"]
-similarity = vectors @ vectors.T
-rows, cols = np.triu_indices(len(ids), k=1)
-order = np.argsort(-similarity[rows, cols])
+similarity = pair_similarities(snapshot["vectors"])
+order = np.argsort(-similarity)
 
-print("\nMost similar pairs:")
+print("\nMost similar pairs (mean-centred):")
 for i in order[:5]:
-    a, b = ids[rows[i]], ids[cols[i]]
-    print(f"  {similarity[rows[i], cols[i]]:.2f}  {name(a)} / {name(b)}")
-print("Least similar pairs:")
+    print(f"  {similarity[i]:.2f}  {name(ids[rows[i]])} / {name(ids[cols[i]])}")
+print("Least similar pairs (mean-centred):")
 for i in order[::-1][:5]:
-    a, b = ids[rows[i]], ids[cols[i]]
-    print(f"  {similarity[rows[i], cols[i]]:.2f}  {name(a)} / {name(b)}")
+    print(f"  {similarity[i]:.2f}  {name(ids[rows[i]])} / {name(ids[cols[i]])}")

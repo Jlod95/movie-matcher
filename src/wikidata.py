@@ -23,10 +23,37 @@ DETAILS_BATCH_SIZE = 25
 # more sitelinks than this are ranked. For limit=200 the 200th film has ~67.
 MIN_SITELINKS = 50
 
+# A film's P31 must be one of these. Toy Story, Frozen etc. are tagged only
+# "animated film", so plain "film" alone missed every animated feature.
+# Chosen by counting which film subclasses popular items (>25 sitelinks) use.
+FILM_CLASSES = {
+    "Q11424": "film",
+    "Q202866": "animated film",
+    "Q20650540": "anime film",
+    "Q29168811": "animated feature film",
+    "Q104840802": "film remake",
+    "Q118189123": "animated film reboot",
+    "Q127402430": "film in two parts",
+}
+# ...and must not also be one of these (cartoon shorts are often tagged both
+# "animated film" and "short film").
+EXCLUDED_CLASSES = {
+    "Q24862": "short film",
+    "Q17517379": "animated short film",
+    "Q506240": "television film",
+    "Q98807719": "animated television film",
+    "Q1261214": "television special",
+    "Q24856": "film series",
+    "Q21191270": "television series episode",
+    "Q18011172": "film project",
+}
+
+# Run once per film class. Checking the excluded classes in here as well took
+# it from ~30 s to past the 60 s timeout, so that's a separate query below.
 TOP_FILMS_QUERY = """
-SELECT ?film ?filmLabel ?article ?sitelinks WHERE {{
+SELECT DISTINCT ?film ?filmLabel ?article ?sitelinks WHERE {{
   hint:Query hint:optimizer "None" .
-  ?film wdt:P31 wd:Q11424 .
+  ?film wdt:P31 wd:{film_class} .
   ?film wikibase:sitelinks ?sitelinks .
   FILTER(?sitelinks > {min_sitelinks})
   ?article schema:about ?film ;
@@ -37,6 +64,15 @@ SELECT ?film ?filmLabel ?article ?sitelinks WHERE {{
 }}
 ORDER BY DESC(?sitelinks)
 LIMIT {limit}
+"""
+
+# Which of the given films are also tagged with an excluded class.
+EXCLUDED_QUERY = """
+SELECT DISTINCT ?film WHERE {{
+  VALUES ?film {{ {film_ids} }}
+  VALUES ?excluded {{ {excluded_classes} }}
+  ?film wdt:P31 ?excluded .
+}}
 """
 
 # One row per (film, property, value). Voice actors (P725) count as cast.
@@ -81,7 +117,33 @@ def fetch_top_films(limit: int = 200) -> list[dict]:
         raw = json.loads(cache_file.read_text(encoding="utf-8"))
         return _parse(raw)
 
-    top = _sparql(TOP_FILMS_QUERY.format(limit=limit, min_sitelinks=MIN_SITELINKS))
+    # Candidates: the top 2 x limit of each class (spare room for exclusions),
+    # merged so a film found under two classes appears once.
+    rows = {}
+    for film_class in FILM_CLASSES:
+        result = _sparql(
+            TOP_FILMS_QUERY.format(
+                film_class=film_class, limit=2 * limit, min_sitelinks=MIN_SITELINKS
+            )
+        )
+        for row in result["results"]["bindings"]:
+            rows[_qid(row["film"]["value"])] = row
+
+    excluded = set()
+    candidate_ids = [f"wd:{qid}" for qid in rows]
+    for i in range(0, len(candidate_ids), 100):
+        result = _sparql(
+            EXCLUDED_QUERY.format(
+                film_ids=" ".join(candidate_ids[i : i + 100]),
+                excluded_classes=" ".join(f"wd:{qid}" for qid in EXCLUDED_CLASSES),
+            )
+        )
+        excluded |= {_qid(r["film"]["value"]) for r in result["results"]["bindings"]}
+
+    kept = [row for qid, row in rows.items() if qid not in excluded]
+    ranked = sorted(kept, key=lambda r: -int(r["sitelinks"]["value"]))
+    top = {"results": {"bindings": ranked[:limit]}}
+
     film_ids = [
         "wd:" + _qid(row["film"]["value"]) for row in top["results"]["bindings"]
     ]

@@ -91,3 +91,26 @@ def test_extract_plot_prefers_plot_then_synopsis_then_lead():
     assert extract_plot("Lead.\n== Synopsis ==\nSyn.\n== Cast ==\nX") == "Syn."
     assert extract_plot("Only a lead.\n== Cast ==\nX") == "Only a lead."
     assert extract_plot("") == ""
+
+
+def test_centring_makes_the_average_vector_zero():
+    rng = np.random.default_rng(0)
+    vectors = rng.normal(loc=2.0, size=(20, 8))  # all share a big common direction
+
+    centred, mean = vibe.mean_centre(vectors)
+
+    assert np.allclose(mean, vectors.mean(axis=0))
+    assert np.allclose((vectors - mean).mean(axis=0), 0)  # zero before re-normalising
+    assert np.allclose(np.linalg.norm(centred, axis=1), 1.0)
+    # The shared direction is gone, so the centred vectors no longer all agree.
+    unit = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+    assert (centred @ centred.T).mean() < (unit @ unit.T).mean()
+
+
+def test_snapshot_stores_the_mean(plots):
+    plots["D"] = "an owl at night " * 15
+    snapshot = vibe.embed_plots([film("A"), film("B"), film("D")], embed=FakeEmbedder())
+
+    assert np.allclose(snapshot["mean"], snapshot["raw_vectors"].mean(axis=0))
+    expected, _ = vibe.mean_centre(snapshot["raw_vectors"])
+    assert np.allclose(snapshot["vectors"], expected)
