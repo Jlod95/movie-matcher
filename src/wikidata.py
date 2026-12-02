@@ -93,9 +93,28 @@ SELECT ?film ?prop ?value ?valueLabel ?ordinal WHERE {{
   }}
   UNION {{ ?film wdt:P725 ?value . BIND("cast" AS ?prop) }}
   UNION {{ ?film wdt:P136 ?value . BIND("genres" AS ?prop) }}
+  UNION {{ ?film wdt:P179 ?value . BIND("series" AS ?prop) }}
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en,mul". }}
 }}
 """
+
+
+# Which of the given P179 "series" are real film series: an instance of film
+# series (Q24856) or a subclass of it. P179 also holds lists and catalogues
+# ("list of Pixar films", "BBC's 100 Greatest Films..."), which aren't.
+FILM_SERIES_QUERY = """
+SELECT DISTINCT ?series WHERE {{
+  VALUES ?series {{ {series_ids} }}
+  ?series wdt:P31/wdt:P279* wd:Q24856 .
+}}
+"""
+# Studio catalogues that Wikidata types as "animated film series" but that are
+# not series in the sequel sense (Bambi and The Lion King aren't sequels).
+NOT_FILM_SERIES = {
+    "Q56070713": "Walt Disney Animation Studios feature film",
+    "Q26196748": "DreamWorks Animation feature films",
+    "Q104830727": "Studio Ghibli Feature Films",
+}
 
 
 class WikidataError(RuntimeError):
@@ -106,8 +125,9 @@ def fetch_top_films(limit: int = 200) -> list[dict]:
     """Return the `limit` films with the most sitelinks that have an English
     Wikipedia article.
 
-    Each film: {id, label, year, directors, cast, writers, genres, wikipedia_url},
-    where people and genres are lists of {id, name}. Reads
+    Each film: {id, label, year, directors, cast, writers, genres, series,
+    wikipedia_url}, where people and genres are lists of {id, name} and series
+    (P179) are {id, name, film_series}. Reads
     data/raw/wikidata/top_films_{limit}.json if it exists; otherwise runs the
     SPARQL queries and saves the raw responses there first (details batches
     merged into one result).
@@ -115,6 +135,9 @@ def fetch_top_films(limit: int = 200) -> list[dict]:
     cache_file = CACHE_DIR / f"top_films_{limit}.json"
     if cache_file.exists():
         raw = json.loads(cache_file.read_text(encoding="utf-8"))
+        if "film_series" not in raw:  # cache from before the film-series check
+            raw["film_series"] = _fetch_film_series(raw["details"])
+            _save(cache_file, raw)
         return _parse(raw)
 
     # Candidates: the top 2 x limit of each class (spare room for exclusions),
@@ -152,12 +175,33 @@ def fetch_top_films(limit: int = 200) -> list[dict]:
         batch = " ".join(film_ids[i : i + DETAILS_BATCH_SIZE])
         result = _sparql(DETAILS_QUERY.format(film_ids=batch))
         details["results"]["bindings"].extend(result["results"]["bindings"])
-    raw = {"top_films": top, "details": details}
+    raw = {
+        "top_films": top,
+        "details": details,
+        "film_series": _fetch_film_series(details),
+    }
+    _save(cache_file, raw)
+    return _parse(raw)
 
+
+def _fetch_film_series(details: dict) -> dict:
+    """Run FILM_SERIES_QUERY over every series the films belong to."""
+    series_ids = sorted(
+        {
+            "wd:" + _qid(row["value"]["value"])
+            for row in details["results"]["bindings"]
+            if row["prop"]["value"] == "series"
+        }
+    )
+    if not series_ids:
+        return {"results": {"bindings": []}}
+    return _sparql(FILM_SERIES_QUERY.format(series_ids=" ".join(series_ids)))
+
+
+def _save(cache_file: Path, raw: dict) -> None:
     cache_file.parent.mkdir(parents=True, exist_ok=True)
     with cache_file.open("w", encoding="utf-8", newline="\n") as f:
         json.dump(raw, f, ensure_ascii=False, indent=2)
-    return _parse(raw)
 
 
 def _sparql(query: str) -> dict:
@@ -195,9 +239,15 @@ def _parse(raw: dict) -> list[dict]:
             "cast": [],
             "writers": [],
             "genres": [],
+            "series": [],
             "wikipedia_url": row["article"]["value"],
             "sitelinks": int(row["sitelinks"]["value"]),
         }
+
+    film_series = {
+        _qid(row["series"]["value"])
+        for row in raw.get("film_series", {}).get("results", {}).get("bindings", [])
+    } - set(NOT_FILM_SERIES)
 
     cast_order = {}  # (film_id, person_id) -> billing position, if Wikidata has one
     rows = raw["details"]["results"]["bindings"] if raw["details"] else []
@@ -211,6 +261,8 @@ def _parse(raw: dict) -> list[dict]:
         person_id = _qid(row["value"]["value"])
         name = row.get("valueLabel", {}).get("value", person_id)
         person = {"id": person_id, "name": name}
+        if prop == "series":
+            person["film_series"] = person_id in film_series
         if person not in film[prop]:
             film[prop].append(person)
         if prop == "cast" and "ordinal" in row:

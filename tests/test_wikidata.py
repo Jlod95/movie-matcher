@@ -56,3 +56,55 @@ def test_non_200_raises(tmp_path, monkeypatch):
     with pytest.raises(wikidata.WikidataError, match="503"):
         wikidata.fetch_top_films(limit=2)
     assert not (tmp_path / "top_films_2.json").exists()
+
+
+def test_series_flagged_only_if_real_film_series():
+    def row(film, prop, value, label):
+        return {
+            "film": {"value": f"http://www.wikidata.org/entity/{film}"},
+            "prop": {"value": prop},
+            "value": {"value": f"http://www.wikidata.org/entity/{value}"},
+            "valueLabel": {"value": label},
+        }
+
+    raw = {
+        "top_films": {
+            "results": {
+                "bindings": [
+                    {
+                        "film": {"value": "http://www.wikidata.org/entity/Q1"},
+                        "filmLabel": {"value": "Toy Story"},
+                        "article": {"value": "https://en.wikipedia.org/wiki/Toy_Story"},
+                        "sitelinks": {"value": "116"},
+                    }
+                ]
+            }
+        },
+        "details": {
+            "results": {
+                "bindings": [
+                    row("Q1", "series", "Q2316015", "Toy Story"),
+                    row("Q1", "series", "Q2732470", "list of Pixar films"),
+                    row("Q1", "series", "Q56070713", "Walt Disney Animation Studios"),
+                ]
+            }
+        },
+        # The query said Toy Story and the Disney catalogue are film series...
+        "film_series": {
+            "results": {
+                "bindings": [
+                    {"series": {"value": "http://www.wikidata.org/entity/Q2316015"}},
+                    {"series": {"value": "http://www.wikidata.org/entity/Q56070713"}},
+                ]
+            }
+        },
+    }
+
+    series = {s["name"]: s["film_series"] for s in wikidata._parse(raw)[0]["series"]}
+
+    # ...but the studio catalogue is overridden by NOT_FILM_SERIES.
+    assert series == {
+        "Toy Story": True,
+        "list of Pixar films": False,
+        "Walt Disney Animation Studios": False,
+    }

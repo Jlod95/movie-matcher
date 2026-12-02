@@ -9,16 +9,11 @@ import statistics
 import sys
 import unicodedata
 from pathlib import Path
-from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.wikidata import fetch_top_films
-from src.wikipedia import WikipediaError, fetch_starring
-
-
-def title_from_url(url: str) -> str:
-    return unquote(url.rsplit("/wiki/", 1)[1]).replace("_", " ")
+from src.wikipedia import WikipediaError, fetch_starring, title_from_url
 
 
 def normalise(name: str) -> str:
