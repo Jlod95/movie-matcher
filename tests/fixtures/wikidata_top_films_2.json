@@ -1,0 +1,66 @@
+{
+  "top_films": {
+    "results": {
+      "bindings": [
+        {
+          "film": {"type": "uri", "value": "http://www.wikidata.org/entity/Q83495"},
+          "filmLabel": {"type": "literal", "xml:lang": "en", "value": "The Matrix"},
+          "article": {"type": "uri", "value": "https://en.wikipedia.org/wiki/The_Matrix"},
+          "sitelinks": {"type": "literal", "value": "120"}
+        },
+        {
+          "film": {"type": "uri", "value": "http://www.wikidata.org/entity/Q25188"},
+          "filmLabel": {"type": "literal", "xml:lang": "mul", "value": "Inception"},
+          "article": {"type": "uri", "value": "https://en.wikipedia.org/wiki/Inception"},
+          "sitelinks": {"type": "literal", "value": "110"}
+        }
+      ]
+    }
+  },
+  "details": {
+    "results": {
+      "bindings": [
+        {
+          "film": {"type": "uri", "value": "http://www.wikidata.org/entity/Q83495"},
+          "prop": {"type": "literal", "value": "date"},
+          "value": {"type": "literal", "value": "1999-03-31T00:00:00Z"}
+        },
+        {
+          "film": {"type": "uri", "value": "http://www.wikidata.org/entity/Q83495"},
+          "prop": {"type": "literal", "value": "directors"},
+          "value": {"type": "uri", "value": "http://www.wikidata.org/entity/Q9545711"},
+          "valueLabel": {"type": "literal", "value": "Lana Wachowski"}
+        },
+        {
+          "film": {"type": "uri", "value": "http://www.wikidata.org/entity/Q83495"},
+          "prop": {"type": "literal", "value": "directors"},
+          "value": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1225141"},
+          "valueLabel": {"type": "literal", "value": "Lilly Wachowski"}
+        },
+        {
+          "film": {"type": "uri", "value": "http://www.wikidata.org/entity/Q83495"},
+          "prop": {"type": "literal", "value": "cast"},
+          "value": {"type": "uri", "value": "http://www.wikidata.org/entity/Q43416"},
+          "valueLabel": {"type": "literal", "value": "Keanu Reeves"}
+        },
+        {
+          "film": {"type": "uri", "value": "http://www.wikidata.org/entity/Q25188"},
+          "prop": {"type": "literal", "value": "date"},
+          "value": {"type": "literal", "value": "2010-07-08T00:00:00Z"}
+        },
+        {
+          "film": {"type": "uri", "value": "http://www.wikidata.org/entity/Q25188"},
+          "prop": {"type": "literal", "value": "directors"},
+          "value": {"type": "uri", "value": "http://www.wikidata.org/entity/Q25191"},
+          "valueLabel": {"type": "literal", "value": "Christopher Nolan"}
+        },
+        {
+          "film": {"type": "uri", "value": "http://www.wikidata.org/entity/Q25188"},
+          "prop": {"type": "literal", "value": "writers"},
+          "value": {"type": "uri", "value": "http://www.wikidata.org/entity/Q25191"},
+          "valueLabel": {"type": "literal", "value": "Christopher Nolan"}
+        }
+      ]
+    }
+  }
+}
