@@ -128,27 +128,31 @@ def save_snapshot(
     path: Path,
     ids: list[str],
     vectors: np.ndarray,
-    raw: np.ndarray,
+    raw: np.ndarray | None,
     mean: np.ndarray,
     digest: str,
 ) -> None:
+    """Save a snapshot; `raw` (un-centred vectors) is optional, since the
+    centred vectors and the mean are all that chain search needs."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    extra = {} if raw is None else {"raw_vectors": raw}
     np.savez(
         path,
         ids=np.array(ids, dtype=str),
         vectors=vectors,
-        raw_vectors=raw,
         mean=mean,
         hash=digest,
+        **extra,
     )
 
 
-def load_snapshot() -> dict:
-    with np.load(SNAPSHOT_PATH) as data:
+def load_snapshot(path: Path | None = None) -> dict:
+    """Load a snapshot; raw_vectors is None if it was saved without them."""
+    with np.load(path or SNAPSHOT_PATH) as data:
         return {
             "ids": [str(i) for i in data["ids"]],
             "vectors": data["vectors"],
-            "raw_vectors": data["raw_vectors"],
+            "raw_vectors": data.get("raw_vectors"),
             "mean": data["mean"],
             "hash": str(data["hash"]),
         }
@@ -181,10 +185,16 @@ def similarity_matrices(
     """
     matrix = np.stack([vectors[i] for i in ids])
     plot = matrix @ matrix.T
-    genre = np.array(
-        [
-            [genre_overlap(genres.get(a, set()), genres.get(b, set())) for b in ids]
-            for a in ids
-        ]
-    )
+    # Jaccard for every pair at once: films x genres 0/1 matrix, so
+    # shared = M @ M.T and combined = |a| + |b| - shared.
+    names = sorted({g for i in ids for g in genres.get(i, ())})
+    column = {g: c for c, g in enumerate(names)}
+    member = np.zeros((len(ids), len(names)), dtype=plot.dtype)
+    for row, film_id in enumerate(ids):
+        for g in genres.get(film_id, ()):
+            member[row, column[g]] = 1
+    shared = member @ member.T
+    sizes = member.sum(axis=1)
+    combined = sizes[:, None] + sizes[None, :] - shared
+    genre = np.divide(shared, combined, out=np.zeros_like(shared), where=combined > 0)
     return PLOT_WEIGHT * plot + GENRE_WEIGHT * genre, plot, genre

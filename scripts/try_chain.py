@@ -2,7 +2,7 @@
 
 Run from the project root:
     .venv\\Scripts\\python scripts\\try_chain.py "Toy Story" "The Godfather"
-Uses only cached data (Wikidata films, Wikipedia starring/plots, vibe snapshot).
+Uses the 5,000-film catalogue and its precomputed links (no network).
 """
 
 import difflib
@@ -11,49 +11,37 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.graph import build_graph, find_chains
-from src.vibe import embed_plots
-from src.wikidata import fetch_top_films
-from src.wikipedia import fetch_starring, title_from_url
+from src.app import CATALOGUE_DIR
+from src.graph import find_chains, load_graph
 
 
 def find_film(films: list[dict], name: str) -> dict:
+    """Exact title match; if several films share it, the most famous one."""
     matches = [f for f in films if f["label"].casefold() == name.casefold()]
-    if len(matches) == 1:
-        return matches[0]
     if matches:
-        listed = ", ".join(f"{f['label']} ({f['year']})" for f in matches)
-        sys.exit(f"{name!r} is ambiguous: {listed}")
+        best = max(matches, key=lambda f: f["sitelinks"])
+        if len(matches) > 1:
+            others = ", ".join(f"{f['label']} ({f['year']})" for f in matches)
+            print(f"{name!r} matches {others}; using {best['year']}.")
+        return best
     close = difflib.get_close_matches(name, [f["label"] for f in films], n=5)
     sys.exit(
-        f"{name!r} is not in the top 200. Close matches: {', '.join(close) or 'none'}"
+        f"{name!r} is not in the catalogue. Close matches: {', '.join(close) or 'none'}"
     )
-
-
-def describe(film: dict) -> str:
-    stars = fetch_starring(title_from_url(film["wikipedia_url"]))[:3]
-    starring = ", ".join(stars) or "no starring list"
-    return f"{film['label']} ({film['year']})  [{starring}]"
 
 
 if len(sys.argv) != 3:
     sys.exit('Usage: try_chain.py "<film A>" "<film B>"')
 
-films = fetch_top_films(200)
+graph = load_graph(CATALOGUE_DIR)
+films = list(graph["films"].values())
 start, end = find_film(films, sys.argv[1]), find_film(films, sys.argv[2])
-snapshot = embed_plots(films)
-vectors = dict(zip(snapshot["ids"], snapshot["vectors"]))
-starring = {f["id"]: fetch_starring(title_from_url(f["wikipedia_url"])) for f in films}
-graph = build_graph(films, starring=starring, vectors=vectors)
 
-chains = find_chains(graph, start["id"], end["id"], k=3)
-print(
-    f"{start['label']} -> {end['label']}: links are vibe matches (each film in "
-    "the other's top 10 by plot + genre), with shared directors, writers or "
-    "stars as fallback. 3 chains, no middle film shared."
-)
-if not chains:
-    print("No 5-film chain with at most 2 fallback links.")
+
+def describe(film: dict) -> str:
+    stars = graph["starring"].get(film["id"]) or [p["name"] for p in film["cast"]]
+    starring = ", ".join(stars[:3]) or "no starring list"
+    return f"{film['label']} ({film['year']})  [{starring}]"
 
 
 def label(link: dict) -> str:
@@ -72,6 +60,15 @@ def label(link: dict) -> str:
         parts.append(f"shared: {names}")
     return "; ".join(parts)
 
+
+chains = find_chains(graph, start["id"], end["id"], k=3)
+print(
+    f"{start['label']} -> {end['label']}: links are vibe matches (each film in "
+    "the other's top 10 by plot + genre), with shared directors, writers or "
+    "stars as fallback. 3 chains, no middle film shared."
+)
+if not chains:
+    print("No 5-film chain with at most 2 fallback links.")
 
 for number, chain in enumerate(chains, 1):
     ideal = ", ".join(f"{s:.2f}" for s in chain["ideal_similarity"])

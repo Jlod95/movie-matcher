@@ -1,4 +1,4 @@
-"""API tests against the committed data snapshot (data/derived/); no network."""
+"""API tests against the 5,000-film catalogue (data/derived/catalogue_5000/); no network."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -20,7 +20,7 @@ def test_health(client, monkeypatch):
     body = client.get("/health").json()
 
     assert body["status"] == "ok"
-    assert body["films"] == 200
+    assert body["films"] == 5000
     assert len(body["data_hash"]) == 12
     assert body["commit"] == "abc1234"
 

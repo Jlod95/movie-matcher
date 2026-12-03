@@ -24,6 +24,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src import wikidata
+from src.graph import build_links
 from src.vibe import (
     chunk_words,
     fastembed_embedder,
@@ -102,13 +103,13 @@ def cached(path: Path, fetch, *args):
     return result
 
 
-def sparql(query: str) -> list[dict]:
+def sparql(query: str, attempts: int = SPARQL_ATTEMPTS) -> list[dict]:
     """Run a query; retry slow-reply timeouts and cut-off responses."""
-    for attempt in range(1, SPARQL_ATTEMPTS + 1):
+    for attempt in range(1, attempts + 1):
         try:
             return wikidata._sparql(query)["results"]["bindings"]
         except (wikidata.WikidataError, httpx.TransportError) as error:
-            if attempt == SPARQL_ATTEMPTS:
+            if attempt == attempts:
                 raise
             wait = 30 * attempt
             log.warning("Wikidata query failed (%s); retrying in %d s", error, wait)
@@ -160,8 +161,23 @@ def top_films(limit: int) -> list[dict]:
 
 
 def fetch_batch(template: str, key: str, batch: list[str]) -> dict:
-    values = " ".join(f"wd:{x}" for x in batch)
-    return {"ids": batch, "rows": sparql(template.format(**{key: values}))}
+    return {"ids": batch, "rows": batch_rows(template, key, batch)}
+
+
+def batch_rows(template: str, key: str, batch: list[str]) -> list[dict]:
+    """Rows for `batch`. If Wikidata keeps cutting the reply off (a batch with
+    huge cast lists can run past its time limit), split the batch in half."""
+    query = template.format(**{key: " ".join(f"wd:{x}" for x in batch)})
+    if len(batch) == 1:
+        return sparql(query)
+    try:
+        return sparql(query, attempts=2)
+    except (wikidata.WikidataError, httpx.TransportError) as error:
+        half = len(batch) // 2
+        log.warning("Splitting a batch of %d after: %s", len(batch), error)
+        return batch_rows(template, key, batch[:half]) + batch_rows(
+            template, key, batch[half:]
+        )
 
 
 def batched_query(kind: str, ids: list[str], size: int, template: str, key: str):
@@ -303,7 +319,7 @@ def main() -> None:
         out_dir / "vibe.npz",
         ids,
         centred,
-        raw,
+        None,  # raw vectors stay in the per-film cache; the app doesn't need them
         mean,
         plots_hash({i: plots[i] for i in ids}),
     )
@@ -323,6 +339,7 @@ def main() -> None:
         "seconds": round(time.monotonic() - started),
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    build_links(out_dir)  # top-10 vibe neighbours + people links, for the app
     log.info("Done: %d films in %s", n, out_dir)
     for label, key in [
         ("director", "with_director"),

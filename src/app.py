@@ -1,12 +1,11 @@
 """Web app: search films and find chains between them.
 
-Loads data/derived/films.json and data/derived/vibe.npz once at startup and
-builds the graph in memory; no network calls.
+Loads the catalogue in data/derived/catalogue_5000/ (films.json, vibe.npz and
+the precomputed links.json) once at startup; no network calls.
 Run from the project root:  .venv\\Scripts\\uvicorn src.app:app --port 8000
 """
 
 import hashlib
-import json
 import os
 import re
 import unicodedata
@@ -16,11 +15,10 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 
-from src.graph import build_graph, find_chains
-from src.vibe import SNAPSHOT_PATH, load_snapshot
+from src.graph import find_chains, load_graph
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-FILMS_PATH = PROJECT_ROOT / "data" / "derived" / "films.json"
+CATALOGUE_DIR = PROJECT_ROOT / "data" / "derived" / "catalogue_5000"
 STATIC_DIR = PROJECT_ROOT / "static"
 FILM_ID = re.compile(r"Q[1-9]\d*")
 MAX_MATCHES = 10
@@ -35,15 +33,14 @@ def fold(text: str) -> str:
 
 
 def load() -> dict:
-    data = json.loads(FILMS_PATH.read_text(encoding="utf-8"))
-    films, starring = data["films"], data["starring"]
-    snapshot = load_snapshot()
-    vectors = dict(zip(snapshot["ids"], snapshot["vectors"]))
-    digest = hashlib.sha256(FILMS_PATH.read_bytes() + SNAPSHOT_PATH.read_bytes())
+    graph = load_graph(CATALOGUE_DIR)
+    digest = hashlib.sha256()
+    for name in ("films.json", "vibe.npz", "links.json"):
+        digest.update((CATALOGUE_DIR / name).read_bytes())
     return {
-        "graph": build_graph(films, starring=starring, vectors=vectors),
-        "starring": starring,
-        "folded": {f["id"]: fold(f["label"]) for f in films},
+        "graph": graph,
+        "starring": graph["starring"],
+        "folded": {fid: fold(f["label"]) for fid, f in graph["films"].items()},
         "hash": digest.hexdigest()[:12],
     }
 

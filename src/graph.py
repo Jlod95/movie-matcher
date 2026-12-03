@@ -19,23 +19,31 @@ Guards, applied to every link: no two linked films may be sequel-like, i.e.
 in the same film series (Wikidata P179) or with plots more similar than 0.6.
 
 Chains: start -> 3 middle films -> end, all distinct, every step a link.
-A "fallback" is a step that is a people link only. Chains with 0 fallbacks
-are preferred; only if none exist are chains with 1 allowed, then 2. Within
-that tier, chains are ranked by vibe score: how close each middle film is to
-its ideal point 25%, 50% and 75% of the way from start to end (plot and genre,
-same weights). The top 3 share no middle film.
+A "fallback" is a step that is a people link only. Chains are found by a
+shortest-path search over (film, step) states: moving to the film at step i
+costs how far it is from its ideal point i/4 of the way from start to end
+(plot and genre, same weights), plus FALLBACK_PENALTY per fallback link. The
+penalty outweighs any distance, so chains with 0 fallbacks are preferred;
+only if none exist are chains with 1 allowed, then 2 (MAX_FALLBACKS). The top
+3 share no middle film.
+
+Building the links needs every pair's similarity, so it's done once per
+catalogue (build_links -> links.json); the app only loads the result.
 """
 
+import hashlib
+import heapq
+import json
 import math
 import unicodedata
 from collections import Counter, defaultdict
-from collections.abc import Iterator
 from itertools import combinations, pairwise
+from pathlib import Path
 
 import numpy as np
 
-from src.config import GENRE_WEIGHT, PLOT_WEIGHT
-from src.vibe import genre_overlap, similarity_matrices
+from src.config import FALLBACK_PENALTY, GENRE_WEIGHT, PLOT_WEIGHT
+from src.vibe import genre_overlap, load_snapshot, similarity_matrices
 
 ROLES = {"directors": "director", "writers": "writer", "cast": "cast"}
 MEANINGFUL_ROLE_WEIGHT = 0.5  # a people link needs someone at least this central
@@ -136,7 +144,7 @@ def people_edges(
 
     for neighbours in edges.values():
         for edge in neighbours.values():
-            edge["people"].sort(key=lambda p: -p["contribution"])
+            edge["people"].sort(key=lambda p: (-p["contribution"], p["id"]))
     return edges
 
 
@@ -166,7 +174,8 @@ def build_graph(
     vectors: dict[str, np.ndarray] | None = None,
     vibe_k: int = VIBE_K,
 ) -> dict:
-    """Return {"films", "edges", "links", "vectors", "genres", "similarity"}.
+    """Return {"films", "edges", "links", "vectors", "genres", "index",
+    "matrix", "similarity"}.
 
     `starring` maps film id -> Wikipedia "Starring" names (for role weights);
     `vectors` maps film id -> mean-centred unit plot vector. Genres come from
@@ -176,6 +185,7 @@ def build_graph(
     "genre_overlap", "people"}. match is the vibe similarity if the pair is a
     plot-neighbour link, else None; people is the edge if it's a meaningful
     people link, else None. Sequel-like pairs are left out.
+    index/matrix: row of each film's plot vector (films with a plot only).
     similarity: {"index": {id: row}, "vibe", "plot", "genre"} matrices.
     """
     vectors = vectors or {}
@@ -226,6 +236,8 @@ def build_graph(
         "links": links,
         "vectors": vectors,
         "genres": genres,
+        "index": index,
+        "matrix": np.stack([vectors[i] for i in ids]) if ids else np.zeros((0, 0)),
         "similarity": {
             "index": index,
             "vibe": vibe_m,
@@ -248,65 +260,89 @@ def _check_ends(graph: dict, start_id: str, end_id: str) -> None:
         raise ValueError("Start and end must be different films.")
 
 
-def _paths(
-    graph: dict, start_id: str, end_id: str, max_fallbacks: int
-) -> Iterator[tuple[int, tuple[str, ...]]]:
-    """Every chain start -> a -> b -> c -> end, as (fallback count, path)."""
-    links = graph["links"]
-    for a, sa in links[start_id].items():
-        if a == end_id:
-            continue
-        fb_a = is_fallback(sa)
-        for c, ce in links[end_id].items():
-            if c in (start_id, a):
-                continue
-            fb_ac = fb_a + is_fallback(ce)
-            if fb_ac > max_fallbacks:
-                continue
-            for b in (links[a].keys() & links[c].keys()) - {start_id, end_id}:
-                fb = fb_ac + is_fallback(links[a][b]) + is_fallback(links[b][c])
-                if fb <= max_fallbacks:
-                    yield fb, (start_id, a, b, c, end_id)
-
-
-def chain_tier(
-    graph: dict, start_id: str, end_id: str, max_fallbacks: int = MAX_FALLBACKS
-) -> int | None:
-    """Fewest fallback links any chain needs (0, 1 or 2), or None if no chain."""
-    _check_ends(graph, start_id, end_id)
-    best = None
-    for fb, _ in _paths(graph, start_id, end_id, max_fallbacks):
-        if fb == 0:
-            return 0
-        best = fb if best is None else min(best, fb)
-    return best
-
-
-def _closeness_to_ideal(graph: dict, start_id: str, end_id: str) -> list[dict]:
-    """For t = 25%, 50%, 75%: film id -> how close it is to the ideal point.
+def _closeness_to_ideal(graph: dict, start_id: str, end_id: str) -> np.ndarray:
+    """Row t (25%, 50%, 75%): how close each film is to the ideal point t of
+    the way from start to end, one column per film in graph["index"] order.
 
     Plot part: cosine to the point t of the way from start to end. Genre part:
     the ideal film shares genres with start and end in proportion, so it's
     (1 - t) x overlap with start + t x overlap with end. Combined with the
     same weights as link similarity.
     """
-    vectors, genres = graph["vectors"], graph["genres"]
-    s, e = vectors[start_id], vectors[end_id]
-    ids = list(graph["similarity"]["index"])
-    matrix = np.stack([vectors[i] for i in ids])
-    with_start = np.array([genre_overlap(genres[i], genres[start_id]) for i in ids])
-    with_end = np.array([genre_overlap(genres[i], genres[end_id]) for i in ids])
+    index, matrix, genres = graph["index"], graph["matrix"], graph["genres"]
+    s, e = matrix[index[start_id]], matrix[index[end_id]]
+    with_start = np.array([genre_overlap(genres[i], genres[start_id]) for i in index])
+    with_end = np.array([genre_overlap(genres[i], genres[end_id]) for i in index])
 
-    closeness = []
+    rows = []
     for t in IDEAL_POSITIONS:
         point = (1 - t) * s + t * e
         norm = np.linalg.norm(point)
-        plot = matrix @ point / norm if norm > 0 else np.zeros(len(ids))
-        genre = (1 - t) * with_start + t * with_end
-        closeness.append(
-            dict(zip(ids, (PLOT_WEIGHT * plot + GENRE_WEIGHT * genre).tolist()))
+        plot = matrix @ point / norm if norm > 0 else np.zeros(len(index))
+        rows.append(
+            PLOT_WEIGHT * plot + GENRE_WEIGHT * ((1 - t) * with_start + t * with_end)
         )
-    return closeness
+    return np.array(rows)
+
+
+def _cheapest_chain(
+    graph: dict,
+    start_id: str,
+    end_id: str,
+    closeness: np.ndarray,
+    banned: set[str],
+    max_fallbacks: int,
+) -> tuple[float, int, tuple[str, ...]] | None:
+    """Shortest path over (film, step) states, Dijkstra-style.
+
+    Moving to a middle film at step i costs 1 - its closeness to the ideal
+    point i/4 of the way along, plus FALLBACK_PENALTY if the step is a
+    fallback link. Labels carry their path so films can't repeat. A state is
+    expanded at most twice: the only possible repeat is the same film at steps
+    1 and 3, and the second-best way into a step-2 film always starts from a
+    different step-1 film, so two expansions are enough to stay exact.
+    Returns (cost, fallbacks, path) or None.
+    """
+    links, index = graph["links"], graph["index"]
+    to_end = links[end_id].keys()
+    heap = [(0.0, 0, (start_id,))]
+    expanded = Counter()
+    while heap:
+        cost, fallbacks, path = heapq.heappop(heap)
+        here, step = path[-1], len(path) - 1
+        if step == 4:
+            return cost, fallbacks, path
+        if expanded[here, step] == 2:
+            continue
+        expanded[here, step] += 1
+
+        if step == 3:
+            options = (end_id,)
+        elif step == 2:  # the step-3 film must link to the end
+            options = links[here].keys() & to_end
+        else:
+            options = links[here].keys()
+        for nxt in options:
+            if step < 3 and (
+                nxt in (start_id, end_id)
+                or nxt in banned
+                or nxt in path
+                or nxt not in index
+            ):
+                continue
+            fallback = is_fallback(links[here][nxt])
+            if fallbacks + fallback > max_fallbacks:
+                continue
+            distance = 0.0 if step == 3 else 1.0 - closeness[step, index[nxt]]
+            heapq.heappush(
+                heap,
+                (
+                    cost + max(distance, 0.0) + FALLBACK_PENALTY * fallback,
+                    fallbacks + fallback,
+                    (*path, nxt),
+                ),
+            )
+    return None
 
 
 def find_chains(
@@ -318,50 +354,152 @@ def find_chains(
 ) -> list[dict]:
     """Up to `k` chains from the lowest fallback tier that has any.
 
-    Picked greedily by vibe score: the best chain, then the best that shares
-    no middle film with any already picked, and so on.
+    The cheapest chain first, then the cheapest that shares no middle film
+    with any already picked (its middle films are banned and the search
+    rerun), and so on. FALLBACK_PENALTY outweighs any vibe distance, so the
+    cheapest chain always has the fewest fallbacks; later picks must match it.
     Each chain: {"films": [5 ids], "links": [4 links], "fallbacks": int,
     "ideal_similarity": [3 scores], "step_similarity": [4 vibe similarities],
     "vibe": float}.
     """
     _check_ends(graph, start_id, end_id)
-    index = graph["similarity"]["index"]
+    index = graph["index"]
     for film_id in (start_id, end_id):
         if film_id not in index:
             raise ValueError(f"No plot vector for film {film_id!r}")
-    near_25, near_50, near_75 = _closeness_to_ideal(graph, start_id, end_id)
+    closeness = _closeness_to_ideal(graph, start_id, end_id)
 
-    tiers = defaultdict(list)
-    for fb, path in _paths(graph, start_id, end_id, max_fallbacks):
-        _, a, b, c, _ = path
-        if a in index and b in index and c in index:
-            vibe = (near_25[a] + near_50[b] + near_75[c]) / 3
-            tiers[fb].append((vibe, path))
-    if not tiers:
-        return []
-
-    fallbacks = min(tiers)
-    picked, used = [], set()
-    for vibe, path in sorted(tiers[fallbacks], key=lambda c: -c[0]):
-        middles = set(path[1:4])
-        if middles & used:
-            continue
-        picked.append((vibe, path))
-        used |= middles
-        if len(picked) == k:
+    picked, banned = [], set()
+    while len(picked) < k:
+        found = _cheapest_chain(
+            graph, start_id, end_id, closeness, banned, max_fallbacks
+        )
+        if found is None or (picked and found[1] != picked[0][1]):
             break
+        picked.append(found)
+        banned |= set(found[2][1:4])
 
-    vibe_m = graph["similarity"]["vibe"]
-    return [
-        {
-            "films": list(path),
-            "links": [graph["links"][x][y] for x, y in pairwise(path)],
-            "fallbacks": fallbacks,
-            "ideal_similarity": [near_25[path[1]], near_50[path[2]], near_75[path[3]]],
-            "step_similarity": [
-                float(vibe_m[index[x], index[y]]) for x, y in pairwise(path)
-            ],
-            "vibe": vibe,
+    chains = []
+    for _, fallbacks, path in picked:
+        ideal = [float(closeness[i, index[f]]) for i, f in enumerate(path[1:4])]
+        links = [graph["links"][x][y] for x, y in pairwise(path)]
+        chains.append(
+            {
+                "films": list(path),
+                "links": links,
+                "fallbacks": fallbacks,
+                "ideal_similarity": ideal,
+                "step_similarity": [
+                    PLOT_WEIGHT * (link["plot_similarity"] or 0.0)
+                    + GENRE_WEIGHT * link["genre_overlap"]
+                    for link in links
+                ],
+                "vibe": sum(ideal) / 3,
+            }
+        )
+    return chains
+
+
+def chain_tier(
+    graph: dict, start_id: str, end_id: str, max_fallbacks: int = MAX_FALLBACKS
+) -> int | None:
+    """Fewest fallback links any chain needs (0, 1 or 2), or None if no chain."""
+    chains = find_chains(graph, start_id, end_id, k=1, max_fallbacks=max_fallbacks)
+    return chains[0]["fallbacks"] if chains else None
+
+
+# --- Precomputed links: built once from a catalogue, loaded by the app ---
+
+LINKS_FORMAT = 1
+
+
+def source_hash(catalogue: Path) -> str:
+    """SHA-256 of the catalogue's films.json and vibe.npz."""
+    digest = hashlib.sha256()
+    for name in ("films.json", "vibe.npz"):
+        digest.update((catalogue / name).read_bytes())
+    return digest.hexdigest()
+
+
+def _round(x: float | None) -> float | None:
+    return None if x is None else round(x, 4)
+
+
+def save_links(graph: dict, path: Path, source: str) -> None:
+    """Write graph["links"] compactly: one row per pair,
+    [a, b, match, plot_similarity, genre_overlap, people or null], where
+    people is [[name, role, role_weight], ...], strongest first."""
+    rows = []
+    for a, neighbours in graph["links"].items():
+        for b, link in neighbours.items():
+            if a < b:
+                people = link["people"]
+                rows.append(
+                    [
+                        a,
+                        b,
+                        _round(link["match"]),
+                        _round(link["plot_similarity"]),
+                        _round(link["genre_overlap"]),
+                        people
+                        and [
+                            [p["name"], p["role"], p["role_weight"]]
+                            for p in people["people"]
+                        ],
+                    ]
+                )
+    payload = {
+        "format": LINKS_FORMAT,
+        "vibe_k": VIBE_K,
+        "source_hash": source,
+        "links": sorted(rows, key=lambda row: (row[0], row[1])),
+    }
+    path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+
+
+def build_links(catalogue: Path) -> dict:
+    """Build the graph for a catalogue folder and save links.json beside it."""
+    data = json.loads((catalogue / "films.json").read_text(encoding="utf-8"))
+    snapshot = load_snapshot(catalogue / "vibe.npz")
+    vectors = dict(zip(snapshot["ids"], snapshot["vectors"]))
+    graph = build_graph(data["films"], starring=data["starring"], vectors=vectors)
+    save_links(graph, catalogue / "links.json", source_hash(catalogue))
+    return graph
+
+
+def load_graph(catalogue: Path) -> dict:
+    """Load a catalogue and its precomputed links.json: no similarity matrices.
+
+    Returns {"films", "starring", "links", "genres", "index", "matrix"}, enough
+    for find_chains. Fails if links.json was built from different data.
+    """
+    data = json.loads((catalogue / "films.json").read_text(encoding="utf-8"))
+    stored = json.loads((catalogue / "links.json").read_text(encoding="utf-8"))
+    if stored["format"] != LINKS_FORMAT or stored["source_hash"] != source_hash(
+        catalogue
+    ):
+        raise ValueError(f"{catalogue / 'links.json'} is stale: rerun build_links.py")
+    snapshot = load_snapshot(catalogue / "vibe.npz")
+
+    films = data["films"]
+    links = {f["id"]: {} for f in films}
+    for a, b, match, plot, genre, people in stored["links"]:
+        links[a][b] = links[b][a] = {
+            "match": match,
+            "plot_similarity": plot,
+            "genre_overlap": genre,
+            "people": people
+            and {
+                "people": [
+                    {"name": n, "role": r, "role_weight": w} for n, r, w in people
+                ]
+            },
         }
-        for vibe, path in picked
-    ]
+    return {
+        "films": {f["id"]: f for f in films},
+        "starring": data["starring"],
+        "links": links,
+        "genres": {f["id"]: {g["id"] for g in f.get("genres", [])} for f in films},
+        "index": {film_id: row for row, film_id in enumerate(snapshot["ids"])},
+        "matrix": snapshot["vectors"],
+    }

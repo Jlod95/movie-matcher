@@ -1,0 +1,9 @@
+{
+  "films": 5000,
+  "with_director": 0.9998,
+  "with_5_plus_cast": 0.9682,
+  "with_starring_list": 0.991,
+  "with_plot": 1.0,
+  "lowest_sitelinks": 28,
+  "seconds": 10877
+}
