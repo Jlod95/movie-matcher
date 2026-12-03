@@ -3,3 +3,4 @@
 data/raw/
 __pycache__/
 _to_delete/
+.claude/

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie Matcher</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #fff; --text: #1d1d1f; --muted: #6b6b70;
+    --line: #dddad3; --accent: #b3402a; --accent-text: #fff; --soft: #f1ede6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161618; --card: #1f1f22; --text: #ededee; --muted: #a0a0a6;
+      --line: #34343a; --accent: #e0745e; --accent-text: #161618; --soft: #29292d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main, footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 1.8rem; margin: 32px 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 24px; }
+  form { display: grid; gap: 12px; grid-template-columns: 1fr 1fr auto; align-items: end; }
+  @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  .picker { position: relative; }
+  input {
+    width: 100%; padding: 10px 12px; font: inherit; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  }
+  input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  ul.suggestions {
+    position: absolute; z-index: 2; left: 0; right: 0; top: 100%; margin: 4px 0 0;
+    padding: 4px; list-style: none; background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .12);
+  }
+  ul.suggestions:empty { display: none; }
+  ul.suggestions li { padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+  ul.suggestions li[aria-selected="true"], ul.suggestions li:hover { background: var(--soft); }
+  .year { color: var(--muted); }
+  button {
+    padding: 10px 18px; font: inherit; font-weight: 600; border: 0; border-radius: 8px;
+    background: var(--accent); color: var(--accent-text); cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { min-height: 1.5em; margin: 16px 0; color: var(--muted); }
+  #status.error { color: var(--accent); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px; margin-bottom: 16px;
+  }
+  .card h2 { font-size: 1rem; margin: 0 0 12px; display: flex; justify-content: space-between; gap: 8px; }
+  .card h2 .score { color: var(--muted); font-weight: 400; }
+  ol.chain { list-style: none; margin: 0; padding: 0; }
+  .film a { color: var(--text); font-weight: 600; text-decoration: none; }
+  .film a:hover { text-decoration: underline; }
+  .stars { color: var(--muted); font-size: .9rem; }
+  .why {
+    margin: 6px 0 6px 10px; padding: 4px 0 4px 14px; border-left: 2px solid var(--line);
+    font-size: .88rem; color: var(--muted);
+  }
+  .why .tag {
+    display: inline-block; margin: 2px 6px 2px 0; padding: 1px 8px; border-radius: 999px;
+    background: var(--soft); color: var(--text);
+  }
+  footer { color: var(--muted); font-size: .85rem; padding-top: 24px; padding-bottom: 32px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Movie Matcher</h1>
+  <p class="lede">Pick two films. Get three different five-film paths between them.</p>
+
+  <form id="form" autocomplete="off">
+    <div class="picker">
+      <label for="a">From</label>
+      <input id="a" type="text" placeholder="e.g. Toy Story" role="combobox"
+             aria-expanded="false" aria-controls="a-list" aria-autocomplete="list">
+      <ul class="suggestions" id="a-list" role="listbox"></ul>
+    </div>
+    <div class="picker">
+      <label for="b">To</label>
+      <input id="b" type="text" placeholder="e.g. The Godfather" role="combobox"
+             aria-expanded="false" aria-controls="b-list" aria-autocomplete="list">
+      <ul class="suggestions" id="b-list" role="listbox"></ul>
+    </div>
+    <button id="go" type="submit" disabled>Find chains</button>
+  </form>
+
+  <p id="status" role="status"></p>
+  <section id="results"></section>
+</main>
+
+<footer>
+  Film data from <a href="https://www.wikidata.org/">Wikidata</a> (CC0).
+  Starring lists and plot summaries from <a href="https://en.wikipedia.org/">Wikipedia</a>
+  (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
+</footer>
+
+<script>
+"use strict";
+const chosen = { a: null, b: null };
+const goButton = document.getElementById("go");
+const statusLine = document.getElementById("status");
+const results = document.getElementById("results");
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function setStatus(text, isError = false) {
+  statusLine.textContent = text;
+  statusLine.className = isError ? "error" : "";
+}
+
+function filmLabel(film) {
+  return film.year ? `${film.title} (${film.year})` : film.title;
+}
+
+function setupPicker(key) {
+  const input = document.getElementById(key);
+  const list = document.getElementById(`${key}-list`);
+  let matches = [], active = -1, timer = null, requestId = 0;
+
+  function close() {
+    list.replaceChildren();
+    input.setAttribute("aria-expanded", "false");
+    active = -1;
+  }
+
+  function choose(film) {
+    chosen[key] = film;
+    input.value = filmLabel(film);
+    close();
+    goButton.disabled = !(chosen.a && chosen.b);
+  }
+
+  function render() {
+    list.replaceChildren();
+    matches.forEach((film, i) => {
+      const item = el("li");
+      item.id = `${key}-opt-${i}`;
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", String(i === active));
+      item.append(el("span", "", film.title), " ", el("span", "year", film.year ?? ""));
+      item.addEventListener("mousedown", (event) => { event.preventDefault(); choose(film); });
+      list.append(item);
+    });
+    input.setAttribute("aria-expanded", String(matches.length > 0));
+    if (active >= 0) input.setAttribute("aria-activedescendant", `${key}-opt-${active}`);
+    else input.removeAttribute("aria-activedescendant");
+  }
+
+  async function search() {
+    const q = input.value.trim();
+    if (!q) { matches = []; close(); return; }
+    const mine = ++requestId;
+    try {
+      const response = await fetch(`/films?q=${encodeURIComponent(q)}`);
+      if (!response.ok || mine !== requestId) return;
+      matches = await response.json();
+      active = matches.length ? 0 : -1;
+      render();
+    } catch {
+      setStatus("Couldn't reach the server.", true);
+    }
+  }
+
+  input.addEventListener("input", () => {
+    chosen[key] = null;
+    goButton.disabled = true;
+    clearTimeout(timer);
+    timer = setTimeout(search, 150);
+  });
+  input.addEventListener("keydown", (event) => {
+    if (!matches.length || input.getAttribute("aria-expanded") !== "true") return;
+    if (event.key === "ArrowDown") { active = (active + 1) % matches.length; render(); event.preventDefault(); }
+    else if (event.key === "ArrowUp") { active = (active - 1 + matches.length) % matches.length; render(); event.preventDefault(); }
+    else if (event.key === "Enter" && active >= 0) { choose(matches[active]); event.preventDefault(); }
+    else if (event.key === "Escape") close();
+  });
+  input.addEventListener("blur", close);
+}
+
+function reasonTags(link) {
+  const tags = [];
+  if (link.plot_match !== null) tags.push(`Similar story & feel (${link.plot_match.toFixed(2)})`);
+  if (link.shared_genres.length) tags.push(`Genres: ${link.shared_genres.join(", ")}`);
+  for (const person of link.shared_people) tags.push(`${person.name} (${person.role})`);
+  return tags;
+}
+
+function renderChain(chain, number) {
+  const card = el("article", "card");
+  const heading = el("h2");
+  heading.append(el("span", "", `Chain ${number}`),
+                 el("span", "score", `vibe ${chain.vibe.toFixed(2)}`));
+  card.append(heading);
+
+  const list = el("ol", "chain");
+  chain.films.forEach((film, i) => {
+    const item = el("li", "film");
+    const link = el("a", "", filmLabel(film));
+    link.href = film.wikipedia_url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    item.append(link);
+    if (film.stars.length) item.append(el("div", "stars", film.stars.join(", ")));
+    list.append(item);
+
+    if (i < chain.links.length) {
+      const evidence = chain.links[i];
+      const why = el("li", "why");
+      const label = evidence.plot_match === null ? "Linked by people: " : "Why: ";
+      why.append(label);
+      for (const tag of reasonTags(evidence)) why.append(el("span", "tag", tag));
+      list.append(why);
+    }
+  });
+  card.append(list);
+  return card;
+}
+
+document.getElementById("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!chosen.a || !chosen.b) return;
+  results.replaceChildren();
+  goButton.disabled = true;
+  setStatus("Finding chains…");
+  try {
+    const params = new URLSearchParams({ a: chosen.a.id, b: chosen.b.id });
+    const response = await fetch(`/chain?${params}`);
+    const body = await response.json();
+    if (!response.ok) {
+      const detail = typeof body.detail === "string" ? body.detail : "Bad request.";
+      setStatus(detail, true);
+      return;
+    }
+    if (!body.chains.length) {
+      setStatus(`No chain found between ${filmLabel(body.a)} and ${filmLabel(body.b)}.`);
+      return;
+    }
+    setStatus(`${filmLabel(body.a)} → ${filmLabel(body.b)}`);
+    body.chains.forEach((chain, i) => results.append(renderChain(chain, i + 1)));
+  } catch {
+    setStatus("Couldn't reach the server.", true);
+  } finally {
+    goButton.disabled = !(chosen.a && chosen.b);
+  }
+});
+
+setupPicker("a");
+setupPicker("b");
+</script>
+</body>
+</html>

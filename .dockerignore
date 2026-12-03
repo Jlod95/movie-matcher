@@ -1,0 +1,11 @@
+.env
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+__pycache__
+_to_delete
+data/raw
+scripts
+tests
