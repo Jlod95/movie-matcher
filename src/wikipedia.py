@@ -8,11 +8,13 @@ from urllib.parse import quote, unquote
 
 import httpx
 
+from src import polite
+
 API_URL = "https://en.wikipedia.org/w/api.php"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = PROJECT_ROOT / "data" / "raw" / "wikipedia"
 PLOT_CACHE_DIR = CACHE_DIR / "plots"
-USER_AGENT = "movie-matcher/0.1 (https://github.com/Jlod95; portfolio project) httpx"
+MIN_INTERVAL = 0.5  # seconds between requests: at most 2 per second
 TIMEOUT = httpx.Timeout(10.0, read=60.0)
 
 # Section names tried in order for the plot; the lead section is the fallback.
@@ -124,11 +126,11 @@ def _fetch_lead_wikitext(title: str) -> dict:
 
 
 def _api_get(params: dict, title: str) -> dict:
-    response = httpx.get(
+    response = polite.get(
         API_URL,
         params={**params, "redirects": 1, "format": "json", "formatversion": 2},
-        headers={"User-Agent": USER_AGENT},
         timeout=TIMEOUT,
+        min_interval=MIN_INTERVAL,
     )
     if response.status_code != 200:
         raise WikipediaError(

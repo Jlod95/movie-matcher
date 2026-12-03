@@ -9,12 +9,14 @@ from pathlib import Path
 
 import httpx
 
+from src import polite
+
 SPARQL_URL = "https://query.wikidata.org/sparql"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = PROJECT_ROOT / "data" / "raw" / "wikidata"
-USER_AGENT = "movie-matcher/0.1 (https://github.com/Jlod95; portfolio project) httpx"
 TIMEOUT = httpx.Timeout(10.0, read=60.0)
 DETAILS_BATCH_SIZE = 25
+MIN_INTERVAL = 1.0  # seconds between queries
 
 # Names: many items now keep their name only in the language-neutral "mul"
 # label (e.g. Christopher Nolan, Forrest Gump), so read "en" and fall back to it.
@@ -205,11 +207,12 @@ def _save(cache_file: Path, raw: dict) -> None:
 
 
 def _sparql(query: str) -> dict:
-    response = httpx.get(
+    response = polite.get(
         SPARQL_URL,
         params={"query": query, "format": "json"},
-        headers={"User-Agent": USER_AGENT, "Accept": "application/sparql-results+json"},
+        headers={"Accept": "application/sparql-results+json"},
         timeout=TIMEOUT,
+        min_interval=MIN_INTERVAL,
     )
     if response.status_code != 200:
         raise WikidataError(

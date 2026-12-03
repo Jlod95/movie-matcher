@@ -64,7 +64,7 @@ def plots_hash(plots: dict[str, str]) -> str:
     return hashlib.sha256(blob).hexdigest()
 
 
-def _fastembed() -> Embedder:
+def fastembed_embedder() -> Embedder:
     from fastembed import TextEmbedding  # imported here so tests never load it
 
     model = TextEmbedding(MODEL_NAME)
@@ -101,7 +101,7 @@ def embed_plots(films: list[dict], embed: Embedder | None = None) -> dict:
         if stored_hash == digest:
             return load_snapshot()
 
-    embed = embed or _fastembed()
+    embed = embed or fastembed_embedder()
     ids, chunks, owner = [], [], []
     for film_id, plot in plots.items():
         film_chunks = chunk_words(plot)
@@ -120,16 +120,27 @@ def embed_plots(films: list[dict], embed: Embedder | None = None) -> dict:
         raw = np.zeros((0, 0), dtype=np.float32)
     vectors, mean = mean_centre(raw)
 
-    SNAPSHOT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    save_snapshot(SNAPSHOT_PATH, ids, vectors, raw, mean, digest)
+    return load_snapshot()
+
+
+def save_snapshot(
+    path: Path,
+    ids: list[str],
+    vectors: np.ndarray,
+    raw: np.ndarray,
+    mean: np.ndarray,
+    digest: str,
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(
-        SNAPSHOT_PATH,
+        path,
         ids=np.array(ids, dtype=str),
         vectors=vectors,
         raw_vectors=raw,
         mean=mean,
         hash=digest,
     )
-    return load_snapshot()
 
 
 def load_snapshot() -> dict:
