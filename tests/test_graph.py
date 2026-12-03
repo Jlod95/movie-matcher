@@ -1,14 +1,17 @@
-"""Tiny hand-made world of 9 films with 3-D "plot vectors".
+"""Tiny hand-made world of films with 3-D "plot vectors".
 
-    S -p1- A -p2- B -p3- C -p4- E     smooth: A, B, C near the 25/50/75% points
-    S -q1- X -q2- Y -q3- Z -q4- E     jumpy: X, Y, Z nowhere near them
-    U shares nobody                   unreachable
+    S ~~ A ~~ B ~~ C ~~ E    plot route  (~~ = plot link, given by hand)
+    S -- X -- Y -- Z -- E    people route (-- = a shared star)
+    U links to nothing
 
-S = x-axis, E = y-axis. A, B, C sit above or below the S-E plane by turns
-(z = +1.2, -1.2, +1.2), which keeps every consecutive pair's similarity under
-the 0.6 sequel-like cut while staying close to the ideal points.
-Every person is in exactly 2 films and is a bit part, so every link has the
-same strength and none falls below the bottom-10% cut.
+S = x-axis, E = y-axis. A, B, C and X, Y, Z all sit close to the 25/50/75%
+points between S and E, alternating above and below the S-E plane so no
+consecutive pair is more similar than the 0.6 sequel-like cap. X, Y, Z sit
+slightly closer, so the people route has the *better* vibe score: it should
+still lose, because plot links come first.
+
+Plot links are set by hand (plot_neighbours is replaced) so each test controls
+exactly which pairs count as plot matches.
 """
 
 import math
@@ -17,19 +20,23 @@ import numpy as np
 import pytest
 
 from src import graph as graph_module
-from src.graph import build_graph, find_chains, has_chain, person_weights, role_weight
+from src.graph import (
+    build_graph,
+    chain_tier,
+    find_chains,
+    person_weights,
+    plot_neighbours,
+    role_weight,
+)
 
 
-def film(film_id, cast, series=(), directors=()):
-    def people(ids):
-        return [{"id": pid, "name": f"Person {pid}"} for pid in ids]
-
+def film(film_id, cast, series=()):
     return {
         "id": film_id,
         "label": f"Film {film_id}",
-        "directors": people(directors),
+        "directors": [],
         "writers": [],
-        "cast": people(cast),
+        "cast": [{"id": pid, "name": f"Person {pid}"} for pid in cast],
         "series": [{"id": s, "name": f"Series {s}"} for s in series],
     }
 
@@ -40,14 +47,14 @@ def unit(*xyz):
 
 
 PEOPLE = {
-    "S": ["p1", "q1"],
-    "A": ["p1", "p2"],
-    "B": ["p2", "p3"],
-    "C": ["p3", "p4"],
-    "E": ["p4", "q4"],
+    "S": ["q1"],
     "X": ["q1", "q2"],
     "Y": ["q2", "q3"],
     "Z": ["q3", "q4"],
+    "E": ["q4"],
+    "A": [],
+    "B": [],
+    "C": [],
     "U": ["loner"],
 }
 VECTORS = {
@@ -56,29 +63,49 @@ VECTORS = {
     "B": unit(0.5, 0.5, -1.2),
     "C": unit(0.25, 0.75, 1.2),
     "E": unit(0, 1, 0),
-    "X": unit(0, 0, 1),
-    "Y": unit(-1, 0, 0),
-    "Z": unit(0, 0, -1),
+    "X": unit(0.75, 0.25, 1.1),
+    "Y": unit(0.5, 0.5, -1.1),
+    "Z": unit(0.25, 0.75, 1.1),
     "U": unit(0, -1, 0),
 }
-SMOOTH = ["S", "A", "B", "C", "E"]
-JUMPY = ["S", "X", "Y", "Z", "E"]
+PLOT_ROUTE = ["S", "A", "B", "C", "E"]
+PEOPLE_ROUTE = ["S", "X", "Y", "Z", "E"]
+ALL_PLOT = [("S", "A"), ("A", "B"), ("B", "C"), ("C", "E")]
 
 
-def make_films(series=None):
+def hand_plot_links(pairs):
+    """Stand-in for plot_neighbours: exactly these pairs are plot matches."""
+
+    def fake(vectors, k):
+        neighbours = {fid: set() for fid in vectors}
+        for a, b in pairs:
+            neighbours[a].add(b)
+            neighbours[b].add(a)
+        return neighbours
+
+    return fake
+
+
+def make_graph(monkeypatch, plot_pairs, people=None, series=None, vectors=None):
+    """Everyone stars in their films, so any shared person makes a people link."""
+    monkeypatch.setattr(graph_module, "plot_neighbours", hand_plot_links(plot_pairs))
+    people = people or PEOPLE
     series = series or {}
-    return [film(fid, people, series.get(fid, ())) for fid, people in PEOPLE.items()]
+    films = [film(fid, cast, series.get(fid, ())) for fid, cast in people.items()]
+    starring = {fid: [f"Person {pid}" for pid in cast] for fid, cast in people.items()}
+    return build_graph(films, starring=starring, vectors=vectors or VECTORS)
+
+
+def walk_score(route):
+    s, e = VECTORS["S"], VECTORS["E"]
+    points = [(1 - t) * s + t * e for t in (0.25, 0.5, 0.75)]
+    middles = [VECTORS[f] for f in route[1:4]]
+    return np.mean([v @ p / np.linalg.norm(p) for v, p in zip(middles, points)])
 
 
 @pytest.fixture
-def graph():
-    return build_graph(make_films(), vectors=VECTORS)
-
-
-def test_weights_come_from_the_data():
-    weights = person_weights(make_films())
-    assert weights["p1"] == pytest.approx(math.log(9 / 2))
-    assert weights["loner"] == pytest.approx(math.log(9))
+def graph(monkeypatch):
+    return make_graph(monkeypatch, ALL_PLOT)
 
 
 def test_chain_has_five_distinct_films(graph):
@@ -92,51 +119,86 @@ def test_every_link_is_real(graph):
     for chain in find_chains(graph, "S", "E"):
         films = chain["films"]
         for a, b, link in zip(films, films[1:], chain["links"]):
-            assert link is graph["edges"][a][b]
-            assert link["people"]  # at least one shared person
+            assert link is graph["links"][a][b]
+            assert link["plot"] is not None or link["people"] is not None
 
 
-def test_smooth_route_beats_jumpy_route(graph):
+def test_vibe_only_chain_beats_fallback_chain_with_similar_vibe(monkeypatch):
+    # The people route on its own is a valid chain (all 4 steps are fallbacks)...
+    people_only = make_graph(monkeypatch, [])
+    alone = find_chains(people_only, "S", "E", max_fallbacks=4)
+    assert alone[0]["films"] == PEOPLE_ROUTE and alone[0]["fallbacks"] == 4
+    # ...and scores slightly better on vibe than the plot route.
+    assert walk_score(PEOPLE_ROUTE) > walk_score(PLOT_ROUTE)
+
+    graph = make_graph(monkeypatch, ALL_PLOT)
+    chains = find_chains(graph, "S", "E", k=50, max_fallbacks=4)
+    assert [c["films"] for c in chains] == [PLOT_ROUTE]
+    assert chains[0]["fallbacks"] == 0
+
+
+def test_fallback_used_only_when_no_vibe_chain(monkeypatch):
+    # C and E are no longer a plot match, but share a star.
+    people = {**PEOPLE, "C": ["c_e_star"], "E": ["q4", "c_e_star"]}
+    graph = make_graph(monkeypatch, ALL_PLOT[:3], people=people)
+
     chains = find_chains(graph, "S", "E")
+    assert chains[0]["films"] == PLOT_ROUTE
+    assert chains[0]["fallbacks"] == 1
+    assert chain_tier(graph, "S", "E") == 1
 
-    assert [c["films"] for c in chains] == [SMOOTH, JUMPY]
-    assert chains[0]["vibe"] == pytest.approx(np.mean(chains[0]["ideal_similarity"]))
-    assert chains[0]["vibe"] > 0.5
-    assert chains[1]["vibe"] < 0
-
-
-def test_series_guard_blocks_same_series_neighbours():
-    # A and B are in the same film series, so the smooth route's A -> B is banned.
-    films = make_films(series={"A": ["toys"], "B": ["toys"]})
-    graph = build_graph(films, vectors=VECTORS)
-
-    assert [c["films"] for c in find_chains(graph, "S", "E")] == [JUMPY]
+    # Restore the plot match: back to 0 fallbacks, and C-E shows both reasons.
+    graph = make_graph(monkeypatch, ALL_PLOT, people=people)
+    chains = find_chains(graph, "S", "E")
+    assert chains[0]["fallbacks"] == 0
+    c_to_e = chains[0]["links"][-1]
+    assert c_to_e["plot"] is not None and c_to_e["people"] is not None
 
 
-def test_same_series_is_fine_when_not_consecutive():
-    films = make_films(series={"A": ["toys"], "C": ["toys"]})
-    graph = build_graph(films, vectors=VECTORS)
+def test_more_than_two_fallbacks_not_allowed(monkeypatch):
+    graph = make_graph(monkeypatch, [])  # people route only: 4 fallbacks
 
-    assert find_chains(graph, "S", "E")[0]["films"] == SMOOTH
-
-
-def test_non_film_series_does_not_block():
-    films = make_films(series={"A": ["catalogue"], "B": ["catalogue"]})
-    for f in films:
-        for s in f["series"]:
-            s["film_series"] = False  # e.g. "list of Pixar films"
-    graph = build_graph(films, vectors=VECTORS)
-
-    assert find_chains(graph, "S", "E")[0]["films"] == SMOOTH
+    assert find_chains(graph, "S", "E") == []
+    assert chain_tier(graph, "S", "E") is None
 
 
-def test_vibe_guard_blocks_sequel_like_plots():
-    # B's plot almost identical to A's: similarity > 0.6, so A -> B is banned.
-    vectors = {**VECTORS, "B": unit(0.75, 0.3, 1.2)}
+def test_series_guard_blocks_plot_links(monkeypatch):
+    graph = make_graph(monkeypatch, ALL_PLOT, series={"A": ["toys"], "B": ["toys"]})
+
+    assert "B" not in graph["links"]["A"]
+    assert find_chains(graph, "S", "E") == []  # people route needs 4 fallbacks
+
+
+def test_sequel_like_plots_are_blocked(monkeypatch):
+    vectors = {**VECTORS, "B": unit(0.75, 0.3, 1.2)}  # almost A's plot
     assert float(vectors["A"] @ vectors["B"]) > graph_module.SEQUEL_VIBE
-    graph = build_graph(make_films(), vectors=vectors)
+    graph = make_graph(monkeypatch, ALL_PLOT, vectors=vectors)
 
-    assert [c["films"] for c in find_chains(graph, "S", "E")] == [JUMPY]
+    assert "B" not in graph["links"]["A"]
+
+
+def test_bit_part_only_people_link_is_not_a_link(monkeypatch):
+    monkeypatch.setattr(graph_module, "plot_neighbours", hand_plot_links([]))
+    films = [film("P", ["extra"]), film("Q", ["extra"])]
+    graph = build_graph(films, vectors={"P": unit(1, 0, 0), "Q": unit(0, 1, 0)})
+
+    assert "Q" in graph["edges"]["P"]  # they do share someone...
+    assert "Q" not in graph["links"]["P"]  # ...but only an extra
+
+
+def test_plot_neighbours_links_either_direction():
+    vectors = {
+        "a": unit(1, 0, 0),
+        "b": unit(1, 0.1, 0),
+        "c": unit(1, 0.3, 0),
+        "far": unit(0, 1, 0),  # closest to c, but c has b nearer
+    }
+    neighbours = plot_neighbours(vectors, k=1)
+
+    assert neighbours["a"] == {"b"}  # a's top 1 is b, and b's is a
+    assert neighbours["b"] == {"a", "c"}  # c's top 1 is b
+    assert neighbours["c"] == {"b", "far"}  # far's top 1 is c, so c links back
+    assert neighbours["far"] == {"c"}
 
 
 def test_shared_star_beats_shared_bit_part():
@@ -146,29 +208,28 @@ def test_shared_star_beats_shared_bit_part():
         film("R", ["extra"]),
         film("T", ["extra"]),
     ]
-    starring = {"P": ["Person star"], "Q": ["Person star"]}
-    graph = build_graph(films, starring=starring)
+    graph = build_graph(films, starring={"P": ["Person star"], "Q": ["Person star"]})
 
-    star_link = graph["edges"]["P"]["Q"]
-    bit_link = graph["edges"]["R"]["T"]
-    assert star_link["strength"] > bit_link["strength"]
     idf = math.log(4 / 2)
-    assert star_link["strength"] == pytest.approx(idf * 1.0)
-    assert bit_link["strength"] == pytest.approx(idf * 0.15)
+    assert graph["edges"]["P"]["Q"]["strength"] == pytest.approx(idf * 1.0)
+    assert graph["edges"]["R"]["T"]["strength"] == pytest.approx(idf * 0.15)
 
 
 def test_role_weights():
     assert role_weight({"director"}, False, False) == 1.0
-    assert role_weight({"cast", "writer"}, False, False) == 1.0
     assert role_weight({"cast"}, True, True) == 1.0
     assert role_weight({"cast"}, True, False) == 0.5
     assert role_weight({"cast"}, False, False) == 0.15
 
 
+def test_weights_come_from_the_data():
+    weights = person_weights([film(fid, cast) for fid, cast in PEOPLE.items()])
+    assert weights["q1"] == pytest.approx(math.log(9 / 2))
+
+
 def test_unreachable_pair_returns_empty(graph):
     assert find_chains(graph, "S", "U") == []
-    assert not has_chain(graph, "S", "U")
-    assert has_chain(graph, "S", "E")
+    assert chain_tier(graph, "S", "U") is None
 
 
 def test_start_equals_end_raises(graph):

@@ -25,7 +25,9 @@ def find_film(films: list[dict], name: str) -> dict:
         listed = ", ".join(f"{f['label']} ({f['year']})" for f in matches)
         sys.exit(f"{name!r} is ambiguous: {listed}")
     close = difflib.get_close_matches(name, [f["label"] for f in films], n=5)
-    sys.exit(f"No film called {name!r}. Close matches: {', '.join(close) or 'none'}")
+    sys.exit(
+        f"{name!r} is not in the top 200. Close matches: {', '.join(close) or 'none'}"
+    )
 
 
 def describe(film: dict) -> str:
@@ -46,27 +48,35 @@ graph = build_graph(films, starring=starring, vectors=vectors)
 
 chains = find_chains(graph, start["id"], end["id"], k=3)
 print(
-    f"{start['label']} -> {end['label']}: links weaker than "
-    f"{graph['min_strength']:.2f} (bottom 10%) not used"
+    f"{start['label']} -> {end['label']}: links are plot matches (each film in "
+    "the other's top 10), with shared directors, writers or stars as fallback"
 )
 if not chains:
-    print("No usable 5-film chain.")
+    print("No 5-film chain with at most 2 fallback links.")
+
+
+def label(link: dict) -> str:
+    """'plot match (0.xx)', 'shared: names', or both."""
+    parts = []
+    if link["plot"] is not None:
+        parts.append(f"plot match ({link['plot']:.2f})")
+    if link["people"] is not None:
+        names = ", ".join(
+            f"{p['name']} ({p['role']}, x{p['role_weight']:g})"
+            for p in link["people"]["people"]
+        )
+        parts.append(f"shared: {names}")
+    return "; ".join(parts)
+
 
 for number, chain in enumerate(chains, 1):
     ideal = ", ".join(f"{s:.2f}" for s in chain["ideal_similarity"])
     print(
         f"\nChain {number}: vibe {chain['vibe']:.2f} "
-        f"(middle films vs ideal points: {ideal}), weakest link {chain['weakest']:.2f}"
+        f"(middle films vs ideal points: {ideal}), "
+        f"{chain['fallbacks']} fallback link(s)"
     )
     for i, film_id in enumerate(chain["films"]):
         print(f"  {describe(graph['films'][film_id])}")
         if i < len(chain["links"]):
-            link = chain["links"][i]
-            people = ", ".join(
-                f"{p['name']} ({p['role']}, x{p['role_weight']:g})"
-                for p in link["people"]
-            )
-            print(
-                f"      | strength {link['strength']:.2f}, "
-                f"vibe {chain['step_similarity'][i]:+.2f}: {people}"
-            )
+            print(f"      | {label(chain['links'][i])}")
