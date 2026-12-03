@@ -11,6 +11,11 @@ param location string = resourceGroup().location
 @description('Image tag on ghcr.io/jlod95/movie-matcher: the short commit SHA.')
 param imageTag string
 
+@description('Replicas kept running when idle: 0 = scale to zero (cold starts), 1 = always on.')
+@minValue(0)
+@maxValue(1)
+param minReplicas int = 0
+
 @description('Email address for budget alerts.')
 param budgetEmail string
 
@@ -101,7 +106,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
         }
       ]
       scale: {
-        minReplicas: 0
+        minReplicas: minReplicas
         maxReplicas: 1
       }
     }

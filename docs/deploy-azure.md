@@ -92,7 +92,37 @@ Check that it's serving the new commit:
 Invoke-RestMethod "https://$(az containerapp show -n movie-matcher -g rg-movie-matcher --query properties.configuration.ingress.fqdn -o tsv)/health"
 ```
 
-## 5. View logs
+## 5. Always on (no cold starts)
+
+By default the app scales to zero when idle, so the first request after a
+quiet spell waits about 20 s. Keeping one replica running removes that wait
+but is billed every second of the month, even when idle.
+
+At UK South retail prices (December 2026, from
+https://prices.azure.com/api/retail/prices), an idle 0.5 vCPU / 1 GiB replica
+costs about US$15.77 (CA$22.56) a month: vCPU idle US$0.000004/s, memory
+US$0.000004/GiB-s. Active time costs an extra US$0.054 (CA$0.08) per hour.
+The monthly free grant (180,000 vCPU-s and 360,000 GiB-s per subscription,
+shared by every container app in it) takes off at most about CA$3. That is
+close to the CA$25 budget, so expect the 50% and 80% alerts each month.
+
+Switch on:
+
+```powershell
+az containerapp update -n movie-matcher -g rg-movie-matcher --min-replicas 1
+```
+
+Switch back to scale to zero:
+
+```powershell
+az containerapp update -n movie-matcher -g rg-movie-matcher --min-replicas 0
+```
+
+The Bicep file has the same setting as a parameter, `minReplicas` (default
+0). A deployment from section 3 or 4 sets it back to 0 unless you add
+`minReplicas=1` to its `-p` list, so add it there while always-on is wanted.
+
+## 6. View logs
 
 App output (uvicorn), live:
 
@@ -112,7 +142,7 @@ Revisions and their state:
 az containerapp revision list -n movie-matcher -g rg-movie-matcher -o table
 ```
 
-## 6. Delete everything
+## 7. Delete everything
 
 Removes the app, environment, logs and budget:
 
