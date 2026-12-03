@@ -13,7 +13,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.vibe import embed_plots, nearest
+from src.config import GENRE_WEIGHT, PLOT_WEIGHT
+from src.vibe import embed_plots, nearest, similarity_matrices
 from src.wikidata import fetch_top_films
 from src.wikipedia import fetch_plot, title_from_url
 
@@ -65,6 +66,31 @@ for title in [
         f"{by_id[i]['label']} {s:.2f}" for i, s in nearest(film["id"])
     )
     print(f"  {name(film['id'])}: {neighbours}")
+
+genres = {f["id"]: {g["id"] for g in f.get("genres", [])} for f in films}
+vibe, plot, genre = similarity_matrices(
+    ids, dict(zip(ids, snapshot["vectors"])), genres
+)
+print(
+    f"\nNearest 5 before and after genre (vibe = {PLOT_WEIGHT} x plot"
+    f" + {GENRE_WEIGHT} x genre overlap):"
+)
+for title in ["The Shining", "Toy Story"]:
+    film = next((f for f in films if f["label"] == title), None)
+    if film is None:
+        print(f"  {title}: not in the top 200")
+        continue
+    row = ids.index(film["id"])
+    print(
+        f"  {name(film['id'])}  genres: {', '.join(g['name'] for g in film['genres'])}"
+    )
+    for label, matrix in [("plot only", plot), ("with genre", vibe)]:
+        order = [i for i in np.argsort(-matrix[row]) if i != row][:5]
+        listed = ", ".join(
+            f"{by_id[ids[i]]['label']} {matrix[row, i]:.2f} (g {genre[row, i]:.2f})"
+            for i in order
+        )
+        print(f"    {label:<10}: {listed}")
 
 similarity = pair_similarities(snapshot["vectors"])
 order = np.argsort(-similarity)

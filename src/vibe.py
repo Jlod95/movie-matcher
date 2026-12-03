@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
+from src.config import GENRE_WEIGHT, PLOT_WEIGHT
 from src.wikipedia import fetch_plot, title_from_url
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
@@ -152,3 +153,27 @@ def nearest(film_id: str, k: int = 5) -> list[tuple[str, float]]:
     similarities = vectors @ vectors[ids.index(film_id)]
     order = [i for i in np.argsort(-similarities) if ids[i] != film_id]
     return [(ids[i], float(similarities[i])) for i in order[:k]]
+
+
+def genre_overlap(a: set[str], b: set[str]) -> float:
+    """Jaccard overlap of two genre sets: shared / combined (0 if both empty)."""
+    union = a | b
+    return len(a & b) / len(union) if union else 0.0
+
+
+def similarity_matrices(
+    ids: list[str], vectors: dict[str, np.ndarray], genres: dict[str, set[str]]
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(vibe, plot, genre) similarity for every pair of `ids`.
+
+    vibe = PLOT_WEIGHT x plot + GENRE_WEIGHT x genre (weights in src/config.py).
+    """
+    matrix = np.stack([vectors[i] for i in ids])
+    plot = matrix @ matrix.T
+    genre = np.array(
+        [
+            [genre_overlap(genres.get(a, set()), genres.get(b, set())) for b in ids]
+            for a in ids
+        ]
+    )
+    return PLOT_WEIGHT * plot + GENRE_WEIGHT * genre, plot, genre

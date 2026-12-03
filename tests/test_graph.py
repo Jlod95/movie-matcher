@@ -11,7 +11,8 @@ slightly closer, so the people route has the *better* vibe score: it should
 still lose, because plot links come first.
 
 Plot links are set by hand (plot_neighbours is replaced) so each test controls
-exactly which pairs count as plot matches.
+exactly which pairs count as plot matches. Films have no genres unless a test
+gives them some.
 """
 
 import math
@@ -20,6 +21,7 @@ import numpy as np
 import pytest
 
 from src import graph as graph_module
+from src.config import GENRE_WEIGHT, PLOT_WEIGHT
 from src.graph import (
     build_graph,
     chain_tier,
@@ -28,9 +30,10 @@ from src.graph import (
     plot_neighbours,
     role_weight,
 )
+from src.vibe import similarity_matrices
 
 
-def film(film_id, cast, series=()):
+def film(film_id, cast, series=(), genres=()):
     return {
         "id": film_id,
         "label": f"Film {film_id}",
@@ -38,6 +41,7 @@ def film(film_id, cast, series=()):
         "writers": [],
         "cast": [{"id": pid, "name": f"Person {pid}"} for pid in cast],
         "series": [{"id": s, "name": f"Series {s}"} for s in series],
+        "genres": [{"id": g, "name": g} for g in genres],
     }
 
 
@@ -76,8 +80,8 @@ ALL_PLOT = [("S", "A"), ("A", "B"), ("B", "C"), ("C", "E")]
 def hand_plot_links(pairs):
     """Stand-in for plot_neighbours: exactly these pairs are plot matches."""
 
-    def fake(vectors, k):
-        neighbours = {fid: set() for fid in vectors}
+    def fake(ids, similarity, k):
+        neighbours = {fid: set() for fid in ids}
         for a, b in pairs:
             neighbours[a].add(b)
             neighbours[b].add(a)
@@ -120,7 +124,7 @@ def test_every_link_is_real(graph):
         films = chain["films"]
         for a, b, link in zip(films, films[1:], chain["links"]):
             assert link is graph["links"][a][b]
-            assert link["plot"] is not None or link["people"] is not None
+            assert link["match"] is not None or link["people"] is not None
 
 
 def test_vibe_only_chain_beats_fallback_chain_with_similar_vibe(monkeypatch):
@@ -152,7 +156,7 @@ def test_fallback_used_only_when_no_vibe_chain(monkeypatch):
     chains = find_chains(graph, "S", "E")
     assert chains[0]["fallbacks"] == 0
     c_to_e = chains[0]["links"][-1]
-    assert c_to_e["plot"] is not None and c_to_e["people"] is not None
+    assert c_to_e["match"] is not None and c_to_e["people"] is not None
 
 
 def test_more_than_two_fallbacks_not_allowed(monkeypatch):
@@ -193,7 +197,9 @@ def test_plot_neighbours_links_either_direction():
         "c": unit(1, 0.3, 0),
         "far": unit(0, 1, 0),  # closest to c, but c has b nearer
     }
-    neighbours = plot_neighbours(vectors, k=1)
+    ids = list(vectors)
+    vibe, _, _ = similarity_matrices(ids, vectors, {})
+    neighbours = plot_neighbours(ids, vibe, k=1)
 
     assert neighbours["a"] == {"b"}  # a's top 1 is b, and b's is a
     assert neighbours["b"] == {"a", "c"}  # c's top 1 is b
@@ -240,3 +246,54 @@ def test_start_equals_end_raises(graph):
 def test_unknown_film_raises(graph):
     with pytest.raises(ValueError, match="Unknown film"):
         find_chains(graph, "S", "nope")
+
+
+def test_genre_changes_ranking_only_modestly():
+    # Neighbours of X with known plot cosines: P 0.5, Q 0.3, R 0.1.
+    vectors = {
+        "X": unit(1, 0, 0),
+        "P": unit(0.5, math.sqrt(0.75), 0),
+        "Q": unit(0.3, 0, math.sqrt(0.91)),
+        "R": unit(0.1, -math.sqrt(0.99), 0),
+    }
+    ids = list(vectors)
+    no_genres = similarity_matrices(ids, vectors, {})[0][0]
+    genres = {"X": {"drama"}, "Q": {"drama"}, "R": {"drama"}}  # P shares none
+    with_genres = similarity_matrices(ids, vectors, genres)[0][0]
+
+    def ranking(row):
+        return sorted(ids[1:], key=lambda f: -row[ids.index(f)])
+
+    assert ranking(no_genres) == ["P", "Q", "R"]
+    # A full genre match lifts Q (0.3 plot) just past P (0.5 plot)...
+    assert ranking(with_genres) == ["Q", "P", "R"]
+    assert with_genres[2] == pytest.approx(PLOT_WEIGHT * 0.3 + GENRE_WEIGHT)
+    # ...but can't rescue R (0.1 plot): genre is worth at most 0.2.
+    assert with_genres[3] < with_genres[1]
+
+
+def test_three_chains_share_no_middle_film(monkeypatch):
+    # Three parallel routes S-Ai-Bi-Ci-E, fully cross-linked (any A to any B,
+    # any B to any C), so 27 chains exist and most share middle films.
+    # Route 1 sits nearest the ideal points, so its films appear in many of the
+    # next-best chains too.
+    people, vectors, pairs = {"S": [], "E": []}, dict(VECTORS), []
+    for i in (1, 2, 3):
+        lift = 0.1 * i
+        vectors[f"A{i}"] = unit(0.75, 0.25, 1.2 + lift)
+        vectors[f"B{i}"] = unit(0.5, 0.5, -1.2 - lift)
+        vectors[f"C{i}"] = unit(0.25, 0.75, 1.2 + lift)
+        people.update({f"A{i}": [], f"B{i}": [], f"C{i}": []})
+        pairs += [("S", f"A{i}"), (f"C{i}", "E")]
+        for j in (1, 2, 3):
+            pairs += [(f"A{i}", f"B{j}"), (f"B{i}", f"C{j}")]
+    graph = make_graph(monkeypatch, pairs, people=people, vectors=vectors)
+
+    chains = find_chains(graph, "S", "E", k=3)
+
+    assert len(chains) == 3
+    middles = [set(c["films"][1:4]) for c in chains]
+    assert not (middles[0] & middles[1] or middles[0] & middles[2])
+    assert not middles[1] & middles[2]
+    assert chains[0]["films"] == find_chains(graph, "S", "E", k=1)[0]["films"]
+    assert chains[0]["films"] == ["S", "A1", "B1", "C1", "E"]

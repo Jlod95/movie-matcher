@@ -30,7 +30,7 @@ kinds = Counter()
 for a, neighbours in graph["links"].items():
     for b, link in neighbours.items():
         if a < b:
-            plot, people = link["plot"] is not None, link["people"] is not None
+            plot, people = link["match"] is not None, link["people"] is not None
             kinds["both" if plot and people else "plot" if plot else "people"] += 1
 print(
     f"Usable links (after the series and sequel-like guards): {sum(kinds.values())}"

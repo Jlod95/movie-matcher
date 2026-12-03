@@ -48,18 +48,22 @@ graph = build_graph(films, starring=starring, vectors=vectors)
 
 chains = find_chains(graph, start["id"], end["id"], k=3)
 print(
-    f"{start['label']} -> {end['label']}: links are plot matches (each film in "
-    "the other's top 10), with shared directors, writers or stars as fallback"
+    f"{start['label']} -> {end['label']}: links are vibe matches (each film in "
+    "the other's top 10 by plot + genre), with shared directors, writers or "
+    "stars as fallback. 3 chains, no middle film shared."
 )
 if not chains:
     print("No 5-film chain with at most 2 fallback links.")
 
 
 def label(link: dict) -> str:
-    """'plot match (0.xx)', 'shared: names', or both."""
+    """'vibe match 0.xx (plot 0.xx, genre 0.xx)', 'shared: names', or both."""
     parts = []
-    if link["plot"] is not None:
-        parts.append(f"plot match ({link['plot']:.2f})")
+    if link["match"] is not None:
+        parts.append(
+            f"vibe match {link['match']:.2f} (plot {link['plot_similarity']:.2f},"
+            f" genre {link['genre_overlap']:.2f})"
+        )
     if link["people"] is not None:
         names = ", ".join(
             f"{p['name']} ({p['role']}, x{p['role_weight']:g})"
