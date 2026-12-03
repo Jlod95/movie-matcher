@@ -24,6 +24,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src import wikidata
+from src.explain import trim_words
 from src.graph import build_links
 from src.vibe import (
     chunk_words,
@@ -340,6 +341,10 @@ def main() -> None:
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     build_links(out_dir)  # top-10 vibe neighbours + people links, for the app
+    trimmed = {f["id"]: trim_words(plots[f["id"]]) for f in films}  # for /explain
+    (out_dir / "plots.json").write_text(
+        json.dumps(trimmed, ensure_ascii=False, sort_keys=True), encoding="utf-8"
+    )
     log.info("Done: %d films in %s", n, out_dir)
     for label, key in [
         ("director", "with_director"),

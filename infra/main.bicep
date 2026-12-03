@@ -1,7 +1,7 @@
 // Movie Matcher on Azure Container Apps (Consumption), scale to zero.
 // Deploy into an existing resource group (see docs/deploy-azure.md):
 //   az deployment group create -g rg-movie-matcher -f infra/main.bicep `
-//     -p imageTag=<short SHA> budgetEmail=<you@example.com>
+//     -p imageTag=<short SHA> budgetEmail=<you@example.com> anthropicApiKey=<key>
 
 targetScope = 'resourceGroup'
 
@@ -19,6 +19,10 @@ param minReplicas int = 0
 @description('Email address for budget alerts.')
 param budgetEmail string
 
+@secure()
+@description('Anthropic API key for /explain, stored as a Container App secret. Empty = AI notes off (cached notes still shown).')
+param anthropicApiKey string = ''
+
 @description('Monthly budget, in the subscription\'s billing currency (CAD).')
 param budgetAmount int = 25
 
@@ -26,6 +30,15 @@ param budgetAmount int = 25
 param budgetStartDate string = utcNow('yyyy-MM-01')
 
 var name = 'movie-matcher'
+var explainTable = 'explanations'
+// Built-in role: read and write table entities (no account keys involved).
+var tableDataContributor = '0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3'
+var apiKeySecret = empty(anthropicApiKey)
+  ? []
+  : [{ name: 'anthropic-api-key', value: anthropicApiKey }]
+var apiKeyEnv = empty(anthropicApiKey)
+  ? []
+  : [{ name: 'ANTHROPIC_API_KEY', secretRef: 'anthropic-api-key' }]
 
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   name: 'log-${name}'
@@ -51,9 +64,36 @@ resource environment 'Microsoft.App/managedEnvironments@2024-03-01' = {
   }
 }
 
+// Cache for AI notes. Shared-key access is off: only Entra ID sign-ins,
+// i.e. the Container App's managed identity, can read or write it.
+resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: 'stmm${uniqueString(resourceGroup().id)}'
+  location: location
+  sku: { name: 'Standard_LRS' }
+  kind: 'StorageV2'
+  properties: {
+    allowSharedKeyAccess: false
+    allowBlobPublicAccess: false
+    defaultToOAuthAuthentication: true
+    minimumTlsVersion: 'TLS1_2'
+    supportsHttpsTrafficOnly: true
+  }
+}
+
+resource tableService 'Microsoft.Storage/storageAccounts/tableServices@2023-05-01' = {
+  parent: storage
+  name: 'default'
+}
+
+resource table 'Microsoft.Storage/storageAccounts/tableServices/tables@2023-05-01' = {
+  parent: tableService
+  name: explainTable
+}
+
 resource app 'Microsoft.App/containerApps@2024-03-01' = {
   name: name
   location: location
+  identity: { type: 'SystemAssigned' }
   properties: {
     managedEnvironmentId: environment.id
     configuration: {
@@ -64,6 +104,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
         allowInsecure: false // HTTP is redirected to HTTPS
       }
       // The image is public on GHCR, so no registry credentials.
+      secrets: apiKeySecret
     }
     template: {
       containers: [
@@ -74,7 +115,14 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
             cpu: json('0.5')
             memory: '1Gi'
           }
-          env: [{ name: 'GIT_COMMIT', value: imageTag }]
+          env: concat(
+            [
+              { name: 'GIT_COMMIT', value: imageTag }
+              { name: 'EXPLAIN_TABLE_ENDPOINT', value: storage.properties.primaryEndpoints.table }
+              { name: 'EXPLAIN_TABLE_NAME', value: explainTable }
+            ],
+            apiKeyEnv
+          )
           probes: [
             // Check early and often so a cold start is marked ready as soon as
             // the app is up (data loading took 10-15 s on 0.5 vCPU). Allows
@@ -110,6 +158,20 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
         maxReplicas: 1
       }
     }
+  }
+}
+
+// Let the app's managed identity read and write the notes table.
+resource appTableAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(storage.id, app.id, tableDataContributor)
+  scope: storage
+  properties: {
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      tableDataContributor
+    )
+    principalId: app.identity.principalId
+    principalType: 'ServicePrincipal'
   }
 }
 

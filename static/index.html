@@ -66,6 +66,11 @@
     display: inline-block; margin: 2px 6px 2px 0; padding: 1px 8px; border-radius: 999px;
     background: var(--soft); color: var(--text);
   }
+  .why .note { margin: 0; color: var(--text); font-size: .95rem; }
+  .why .note b { color: var(--muted); font-weight: 600; }
+  .why details { margin-top: 2px; }
+  .why summary { cursor: pointer; width: fit-content; }
+  .why details[open] summary { margin-bottom: 2px; }
   footer { color: var(--muted); font-size: .85rem; padding-top: 24px; padding-bottom: 32px; }
   footer a { color: inherit; }
 </style>
@@ -197,6 +202,59 @@ function reasonTags(link) {
   return tags;
 }
 
+// One request per film pair, shared by every chain that uses the same link.
+const notes = new Map();
+
+function fetchNote(a, b) {
+  const key = [a, b].sort().join("_");
+  if (!notes.has(key)) {
+    const params = new URLSearchParams({ a, b });
+    notes.set(key, fetch(`/explain?${params}`)
+      .then((response) => (response.ok ? response.json() : { note: null }))
+      .then((body) => body.note)
+      .catch(() => null));
+  }
+  return notes.get(key);
+}
+
+// "crime film" -> "crime"; names that aren't "<x> film" stay as they are.
+function genreWord(name) {
+  return name.endsWith(" film") ? name.slice(0, -5) : name;
+}
+
+function joinAnd(items) {
+  return items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : items[0];
+}
+
+// A plain sentence from the evidence, shown until (or instead of) the AI note.
+function fallbackNote(link) {
+  const parts = [];
+  const person = link.shared_people[0];
+  if (person) {
+    const roles = person.role.split(", ");
+    if (roles.includes("cast")) parts.push(`star ${person.name}`);
+    else if (roles.includes("director")) parts.push(`were directed by ${person.name}`);
+    else parts.push(`were written by ${person.name}`);
+  }
+  const words = link.shared_genres.map(genreWord);
+  if (words.length) {
+    const others = words.filter((w) => w !== "drama");
+    const kind = words.includes("drama") && others.length
+      ? `${others[0]} dramas`
+      : `${joinAnd(words.slice(0, 2))} films`;
+    parts.push(`are ${kind}`);
+  }
+  if (!parts.length) return "The two stories have a lot in common.";
+  return `Both ${parts.join(", and both ")}.`;
+}
+
+// Swap in the AI note once it arrives; if there's none, the fallback stays.
+async function addNote(line, a, b) {
+  const note = await fetchNote(a, b);
+  if (typeof note !== "string" || !note) return;
+  line.replaceChildren(el("b", "", "AI note: "), el("span", "", note));
+}
+
 function renderChain(chain, number) {
   const card = el("article", "card");
   const heading = el("h2");
@@ -218,10 +276,14 @@ function renderChain(chain, number) {
     if (i < chain.links.length) {
       const evidence = chain.links[i];
       const why = el("li", "why");
-      const label = evidence.plot_match === null ? "Linked by people: " : "Why: ";
-      why.append(label);
-      for (const tag of reasonTags(evidence)) why.append(el("span", "tag", tag));
+      const line = el("p", "note", fallbackNote(evidence));
+      const details = el("details");
+      details.append(el("summary", "", "Details"));
+      if (evidence.plot_match === null) details.append("Linked by people: ");
+      for (const tag of reasonTags(evidence)) details.append(el("span", "tag", tag));
+      why.append(line, details);
       list.append(why);
+      addNote(line, film.id, chain.films[i + 1].id);
     }
   });
   card.append(list);

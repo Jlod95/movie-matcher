@@ -1,25 +1,36 @@
 """Web app: search films and find chains between them.
 
-Loads the catalogue in data/derived/catalogue_5000/ (films.json, vibe.npz and
-the precomputed links.json) once at startup; no network calls.
+Loads the catalogue in data/derived/catalogue_5000/ (films.json, vibe.npz,
+the precomputed links.json and plots.json) once at startup. The only network
+calls are /explain's, to the Anthropic API and (on Azure) Table Storage.
 Run from the project root:  .venv\\Scripts\\uvicorn src.app:app --port 8000
 """
 
 import hashlib
+import json
+import logging
 import os
 import re
 import unicodedata
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.staticfiles import StaticFiles
 
+from src.explain import Explainer, anthropic_llm, default_cache
 from src.graph import find_chains, load_graph
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+try:  # local runs only: python-dotenv isn't installed in the container
+    from dotenv import load_dotenv
+except ImportError:
+    pass
+else:
+    load_dotenv(PROJECT_ROOT / ".env")
 CATALOGUE_DIR = PROJECT_ROOT / "data" / "derived" / "catalogue_5000"
 STATIC_DIR = PROJECT_ROOT / "static"
+LOCAL_EXPLAIN_CACHE = PROJECT_ROOT / "data" / "raw" / "explanations.json"
 FILM_ID = re.compile(r"Q[1-9]\d*")
 MAX_MATCHES = 10
 
@@ -35,10 +46,15 @@ def fold(text: str) -> str:
 def load() -> dict:
     graph = load_graph(CATALOGUE_DIR)
     digest = hashlib.sha256()
-    for name in ("films.json", "vibe.npz", "links.json"):
+    for name in ("films.json", "vibe.npz", "links.json", "plots.json"):
         digest.update((CATALOGUE_DIR / name).read_bytes())
+    plots = json.loads((CATALOGUE_DIR / "plots.json").read_text(encoding="utf-8"))
+    # No API key: cached notes only, nothing new is generated.
+    llm = anthropic_llm() if os.getenv("ANTHROPIC_API_KEY") else None
     return {
         "graph": graph,
+        "plots": plots,
+        "explainer": Explainer(default_cache(LOCAL_EXPLAIN_CACHE), llm),
         "starring": graph["starring"],
         "folded": {fid: fold(f["label"]) for fid, f in graph["films"].items()},
         "hash": digest.hexdigest()[:12],
@@ -47,6 +63,11 @@ def load() -> dict:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
+    for noisy in ("azure", "httpx", "httpx2", "anthropic"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     state.update(load())
     yield
     state.clear()
@@ -146,6 +167,43 @@ def chain(a: str, b: str) -> dict:
             for c in chains
         ],
     }
+
+
+def client_ip(request: Request) -> str:
+    """The visitor's IP. Behind Azure's ingress it's the last X-Forwarded-For
+    entry (the proxy appends the address it saw); earlier entries are whatever
+    the client sent, so they aren't trusted. Used only for the daily limit."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded.strip():
+        return forwarded.split(",")[-1].strip()
+    return request.client.host if request.client else "unknown"
+
+
+@app.get("/explain")
+def explain(a: str, b: str, request: Request) -> dict:
+    """A one-sentence AI note on why films a and b are linked, or null."""
+    check_id("a", a)
+    check_id("b", b)
+    if a == b:
+        raise HTTPException(400, "a and b must be different films")
+    link = state["graph"]["links"][a].get(b)
+    if link is None:
+        return {"note": None, "cached": False}
+    films = state["graph"]["films"]
+
+    def film(film_id: str) -> dict:
+        f = films[film_id]
+        return {
+            "id": film_id,
+            "title": f["label"],
+            "year": f["year"],
+            "plot": state["plots"].get(film_id, ""),
+        }
+
+    note, cached = state["explainer"].explain(
+        film(a), film(b), link_evidence(a, b, link), client_ip(request)
+    )
+    return {"note": note, "cached": cached}
 
 
 # Last, so the API routes above take priority over static files.
