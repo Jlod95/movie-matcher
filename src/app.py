@@ -3,6 +3,7 @@
 Loads the catalogue in data/derived/catalogue_5000/ (films.json, vibe.npz,
 the precomputed links.json and plots.json) once at startup. The only network
 calls are /explain's, to the Anthropic API and (on Azure) Table Storage.
+The Daily Challenge (/daily) reads data/derived/daily/puzzles.json: no LLM.
 Run from the project root:  .venv\\Scripts\\uvicorn src.app:app --port 8000
 """
 
@@ -18,11 +19,21 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
+from src.daily import (
+    GUESSES_PER_SLOT,
+    check_guess,
+    daily_pool,
+    load_puzzles,
+    london_today,
+    puzzle_for,
+)
 from src.explain import Explainer, anthropic_llm, default_cache
 from src.graph import find_chains, load_graph
+from src.graph import link_evidence as graph_link_evidence
 from src.preferences import SIDES, Preferences, default_store
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +47,7 @@ CATALOGUE_DIR = PROJECT_ROOT / "data" / "derived" / "catalogue_5000"
 STATIC_DIR = PROJECT_ROOT / "static"
 LOCAL_EXPLAIN_CACHE = PROJECT_ROOT / "data" / "raw" / "explanations.json"
 LOCAL_PREFERENCES = PROJECT_ROOT / "data" / "raw" / "preferences.jsonl"
+DAILY_PUZZLES = PROJECT_ROOT / "data" / "derived" / "daily" / "puzzles.json"
 FILM_ID = re.compile(r"Q[1-9]\d*")
 MAX_MATCHES = 10
 CHAINS_SHOWN = 2  # side by side, for people to pick the better one
@@ -65,6 +77,8 @@ def load() -> dict:
         "starring": graph["starring"],
         "folded": {fid: fold(f["label"]) for fid, f in graph["films"].items()},
         "hash": digest.hexdigest()[:12],
+        "daily": load_puzzles(DAILY_PUZZLES),
+        "daily_pool": set(daily_pool(graph)),
     }
 
 
@@ -96,16 +110,7 @@ def film_summary(film_id: str) -> dict:
 
 
 def link_evidence(a: str, b: str, link: dict) -> dict:
-    films = state["graph"]["films"]
-    genres_b = {g["id"] for g in films[b]["genres"]}
-    people = link["people"]["people"] if link["people"] else []
-    return {
-        "plot_match": link["match"],
-        "plot_similarity": link["plot_similarity"],
-        "genre_overlap": link["genre_overlap"],
-        "shared_genres": [g["name"] for g in films[a]["genres"] if g["id"] in genres_b],
-        "shared_people": [{"name": p["name"], "role": p["role"]} for p in people],
-    }
+    return graph_link_evidence(state["graph"], a, b)
 
 
 @app.get("/health")
@@ -119,13 +124,18 @@ def health() -> dict:
 
 
 @app.get("/films")
-def search_films(q: str = Query(min_length=1, max_length=100)) -> list[dict]:
-    """Up to 10 films whose title contains q; titles starting with it first."""
+def search_films(
+    q: str = Query(min_length=1, max_length=100), daily: bool = False
+) -> list[dict]:
+    """Up to 10 films whose title contains q; titles starting with it first.
+    daily=true searches only the Daily Challenge's films."""
     needle = fold(q.strip())
     if not needle:
         return []
     films = state["graph"]["films"]
     hits = [fid for fid, title in state["folded"].items() if needle in title]
+    if daily:
+        hits = [fid for fid in hits if fid in state["daily_pool"]]
     hits.sort(
         key=lambda fid: (
             not state["folded"][fid].startswith(needle),
@@ -266,6 +276,77 @@ async def prefer(request: Request) -> dict:
         os.getenv("GIT_COMMIT", "dev"),
     )
     return {"ok": True}
+
+
+# --- Daily Challenge ---
+
+
+@app.get("/daily", include_in_schema=False)
+def daily_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "daily.html")
+
+
+def daily_by_number(number) -> dict:
+    """A puzzle that's already been released (today's or earlier), or 400."""
+    today = london_today().isoformat()
+    for puzzle in state["daily"]["puzzles"]:
+        if puzzle["number"] == number and puzzle["date"] <= today:
+            return puzzle
+    raise HTTPException(400, "number must be today's puzzle or an earlier one")
+
+
+@app.get("/daily/puzzle")
+def daily_puzzle() -> dict:
+    """Today's puzzle (London date): the two ends and the clues. The hidden
+    films are never sent; guesses are checked by /daily/guess."""
+    puzzle = puzzle_for(state["daily"], london_today())
+    if puzzle is None:
+        raise HTTPException(404, "No puzzle today")
+    films = puzzle["films"]
+    return {
+        "number": puzzle["number"],
+        "date": puzzle["date"],
+        "start": film_summary(films[0]),
+        "end": film_summary(films[-1]),
+        "clues": [{"left": c["left"], "right": c["right"]} for c in puzzle["clues"]],
+        "guesses_per_slot": GUESSES_PER_SLOT,
+    }
+
+
+@app.post("/daily/guess")
+async def daily_guess(request: Request) -> dict:
+    """{number, slot (0-2), guess (film ID or title), attempt (1-3)} ->
+    {correct, answer}. The answer is sent when the guess is right or it was
+    the last attempt; otherwise it's null."""
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(400, "body must be JSON") from None
+    if not isinstance(body, dict) or set(body) != {
+        "number",
+        "slot",
+        "guess",
+        "attempt",
+    }:
+        raise HTTPException(400, "body must have exactly: attempt, guess, number, slot")
+    number, slot, guess, attempt = (
+        body[k] for k in ("number", "slot", "guess", "attempt")
+    )
+    ints = (number, slot, attempt)
+    if any(not isinstance(x, int) or isinstance(x, bool) for x in ints):
+        raise HTTPException(400, "number, slot and attempt must be whole numbers")
+    if not 0 <= slot <= 2 or not 1 <= attempt <= GUESSES_PER_SLOT:
+        raise HTTPException(400, f"slot must be 0-2 and attempt 1-{GUESSES_PER_SLOT}")
+    if not isinstance(guess, str) or not 1 <= len(guess.strip()) <= 200:
+        raise HTTPException(400, "guess must be a film ID or title")
+    answer_id = daily_by_number(number)["films"][slot + 1]
+    answer = state["graph"]["films"][answer_id]
+    correct = check_guess(guess, answer_id, answer["label"])
+    reveal = correct or attempt == GUESSES_PER_SLOT
+    return {
+        "correct": correct,
+        "answer": film_summary(answer_id) if reveal else None,
+    }
 
 
 # Last, so the API routes above take priority over static files.

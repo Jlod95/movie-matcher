@@ -23,6 +23,7 @@
   main, footer { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
   h1 { font-size: 1.8rem; margin: 32px 0 4px; }
   .lede { color: var(--muted); margin: 0 0 24px; }
+  .daily-link { color: var(--accent); font-weight: 600; white-space: nowrap; }
   form { display: grid; gap: 12px; grid-template-columns: 1fr 1fr auto; align-items: end; }
   @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
   label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
@@ -83,7 +84,8 @@
 <body>
 <main>
   <h1>Movie Matcher</h1>
-  <p class="lede">Pick two films. Get two different five-film paths between them, then pick the better one.</p>
+  <p class="lede">Pick two films. Get two different five-film paths between them, then pick the better one.
+    <a class="daily-link" href="/daily">Play today's Daily Challenge →</a></p>
 
   <form id="form" autocomplete="off">
     <div class="picker">

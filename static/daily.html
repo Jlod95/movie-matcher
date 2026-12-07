@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Challenge · Movie Matcher</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #fff; --text: #1d1d1f; --muted: #6b6b70;
+    --line: #dddad3; --accent: #b3402a; --accent-text: #fff; --soft: #f1ede6;
+    --right: #2e7d32; --right-soft: #e3f1e4; --wrong: #c62828; --wrong-soft: #fbe5e5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161618; --card: #1f1f22; --text: #ededee; --muted: #a0a0a6;
+      --line: #34343a; --accent: #e0745e; --accent-text: #161618; --soft: #29292d;
+      --right: #66bb6a; --right-soft: #1e3320; --wrong: #ef6b6b; --wrong-soft: #3a1f1f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main, footer { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  a { color: inherit; }
+  .back { display: inline-block; margin-top: 20px; color: var(--muted); font-size: .9rem; }
+  h1 { font-size: 1.7rem; margin: 8px 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 20px; }
+  #status { color: var(--muted); }
+  ol.board { list-style: none; margin: 0; padding: 0; }
+  .end, .slot {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  }
+  .end { font-weight: 600; }
+  .end .year, .answer .year { color: var(--muted); font-weight: 400; }
+  .end small { display: block; color: var(--muted); font-weight: 400; font-size: .8rem; }
+  .arrow { text-align: center; color: var(--muted); line-height: 1; padding: 6px 0; }
+  .slot h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  .clue { margin: 0 0 6px; font-size: .95rem; }
+  .clue b { color: var(--muted); font-weight: 600; }
+  .slot.solved { border-color: var(--right); background: var(--right-soft); }
+  .slot.failed { border-color: var(--wrong); background: var(--wrong-soft); }
+  .answer { font-weight: 600; margin-top: 8px; }
+  .solved .answer { color: var(--right); }
+  .failed .answer::before { content: "Answer: "; font-weight: 400; color: var(--muted); }
+  .guess-row { display: flex; gap: 8px; margin-top: 10px; }
+  .picker { position: relative; flex: 1; }
+  input {
+    width: 100%; padding: 9px 12px; font: inherit; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  }
+  input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    padding: 9px 16px; font: inherit; font-weight: 600; border: 0; border-radius: 8px;
+    background: var(--accent); color: var(--accent-text); cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  ul.suggestions {
+    position: absolute; z-index: 2; left: 0; right: 0; top: 100%; margin: 4px 0 0;
+    padding: 4px; list-style: none; background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .12);
+  }
+  ul.suggestions:empty { display: none; }
+  ul.suggestions li { padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+  ul.suggestions li[aria-selected="true"], ul.suggestions li:hover { background: var(--soft); }
+  .year { color: var(--muted); }
+  .tries { margin-top: 8px; font-size: .85rem; color: var(--muted); }
+  .tries .miss { color: var(--wrong); text-decoration: line-through; margin-right: 8px; }
+  #done { margin: 20px 0; text-align: center; }
+  #done[hidden] { display: none; }
+  #done .result { font-size: 1.6rem; letter-spacing: .1em; margin: 0 0 8px; }
+  #share-text { width: 100%; margin-top: 10px; font: inherit; padding: 8px; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  #share-text[hidden] { display: none; }
+  footer { color: var(--muted); font-size: .85rem; padding-top: 24px; padding-bottom: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← Movie Matcher</a>
+  <h1 id="title">Daily Challenge</h1>
+  <p class="lede">Find the three hidden films that link the first film to the last. Each has two clues: one about the film before it, one about the film after. Three guesses per film.</p>
+  <p id="status" role="status">Loading today's puzzle…</p>
+  <ol class="board" id="board"></ol>
+  <section id="done" hidden>
+    <p class="result" id="result"></p>
+    <button id="share" type="button">Share</button>
+    <p id="share-note" role="status"></p>
+    <textarea id="share-text" rows="3" readonly hidden></textarea>
+  </section>
+</main>
+<footer>
+  A new puzzle every day at midnight UK time. Film data from
+  <a href="https://www.wikidata.org/">Wikidata</a> and
+  <a href="https://en.wikipedia.org/">Wikipedia</a>.
+</footer>
+
+<script>
+"use strict";
+const board = document.getElementById("board");
+const statusLine = document.getElementById("status");
+let puzzle = null;
+let progress = null;  // {slots: [{misses: [titles], status: "open"|"solved"|"failed", answer}]}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function filmLabel(film) {
+  return film.year ? `${film.title} (${film.year})` : film.title;
+}
+
+// Progress is kept in this browser only, one entry per puzzle number.
+function storageKey() { return `daily-${puzzle.number}`; }
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey()));
+    if (saved && Array.isArray(saved.slots) && saved.slots.length === 3) return saved;
+  } catch { /* storage blocked or corrupt: start fresh */ }
+  return { slots: [0, 1, 2].map(() => ({ misses: [], status: "open", answer: null })) };
+}
+
+function saveProgress() {
+  try { localStorage.setItem(storageKey(), JSON.stringify(progress)); } catch { /* fine */ }
+}
+
+function endCard(film, label) {
+  const li = el("li", "end");
+  li.append(el("small", "", label), film.title, " ", el("span", "year", film.year ? `(${film.year})` : ""));
+  return li;
+}
+
+function render() {
+  board.replaceChildren();
+  board.append(endCard(puzzle.start, "First film"));
+  puzzle.clues.forEach((clue, i) => {
+    board.append(el("li", "arrow", "↓"));
+    board.append(renderSlot(i, clue));
+  });
+  board.append(el("li", "arrow", "↓"));
+  board.append(endCard(puzzle.end, "Last film"));
+  renderDone();
+}
+
+function renderSlot(i, clue) {
+  const state = progress.slots[i];
+  const li = el("li", `slot ${state.status === "open" ? "" : state.status}`);
+  li.append(el("h2", "", `Hidden film ${i + 1}`));
+  const left = el("p", "clue"); left.append(el("b", "", "↑ "), clue.left);
+  const right = el("p", "clue"); right.append(el("b", "", "↓ "), clue.right);
+  li.append(left, right);
+
+  if (state.status !== "open") {
+    const answer = el("div", "answer");
+    answer.append(state.answer.title, " ", el("span", "year", state.answer.year ? `(${state.answer.year})` : ""));
+    li.append(answer);
+  } else {
+    li.append(guessRow(i));
+  }
+  const left_ = puzzle.guesses_per_slot - state.misses.length;
+  if (state.misses.length || state.status === "open") {
+    const tries = el("div", "tries");
+    for (const miss of state.misses) tries.append(el("span", "miss", miss));
+    if (state.status === "open") tries.append(`${left_} guess${left_ === 1 ? "" : "es"} left`);
+    li.append(tries);
+  }
+  return li;
+}
+
+function guessRow(i) {
+  const row = el("div", "guess-row");
+  const picker = el("div", "picker");
+  const input = el("input");
+  input.type = "text";
+  input.placeholder = "Search for a film";
+  input.setAttribute("aria-label", `Guess for hidden film ${i + 1}`);
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
+  input.setAttribute("aria-expanded", "false");
+  const list = el("ul", "suggestions");
+  list.id = `slot-${i}-list`;
+  list.setAttribute("role", "listbox");
+  input.setAttribute("aria-controls", list.id);
+  picker.append(input, list);
+  const button = el("button", "", "Guess");
+  button.type = "button";
+  row.append(picker, button);
+
+  let matches = [], active = -1, timer = null, requestId = 0, chosen = null;
+  function close() { list.replaceChildren(); input.setAttribute("aria-expanded", "false"); active = -1; }
+  function choose(film) { chosen = film; input.value = filmLabel(film); close(); }
+  function draw() {
+    list.replaceChildren();
+    matches.forEach((film, j) => {
+      const item = el("li");
+      item.id = `slot-${i}-opt-${j}`;
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", String(j === active));
+      item.append(el("span", "", film.title), " ", el("span", "year", film.year ?? ""));
+      item.addEventListener("mousedown", (event) => { event.preventDefault(); choose(film); });
+      list.append(item);
+    });
+    input.setAttribute("aria-expanded", String(matches.length > 0));
+    if (active >= 0) input.setAttribute("aria-activedescendant", `slot-${i}-opt-${active}`);
+    else input.removeAttribute("aria-activedescendant");
+  }
+  async function search() {
+    const q = input.value.trim();
+    if (!q) { matches = []; close(); return; }
+    const mine = ++requestId;
+    try {
+      const response = await fetch(`/films?${new URLSearchParams({ q, daily: "true" })}`);
+      if (!response.ok || mine !== requestId) return;
+      matches = await response.json();
+      active = matches.length ? 0 : -1;
+      draw();
+    } catch { /* offline: no suggestions */ }
+  }
+  input.addEventListener("input", () => { chosen = null; clearTimeout(timer); timer = setTimeout(search, 150); });
+  input.addEventListener("keydown", (event) => {
+    const open = matches.length && input.getAttribute("aria-expanded") === "true";
+    if (open && event.key === "ArrowDown") { active = (active + 1) % matches.length; draw(); event.preventDefault(); }
+    else if (open && event.key === "ArrowUp") { active = (active - 1 + matches.length) % matches.length; draw(); event.preventDefault(); }
+    else if (open && event.key === "Enter" && active >= 0) { choose(matches[active]); event.preventDefault(); }
+    else if (event.key === "Enter") { submit(); event.preventDefault(); }
+    else if (event.key === "Escape") close();
+  });
+  input.addEventListener("blur", close);
+  button.addEventListener("click", submit);
+
+  async function submit() {
+    const text = input.value.trim();
+    if (!text) return;
+    const guess = chosen && input.value === filmLabel(chosen) ? chosen.id : text;
+    const label = chosen && guess === chosen.id ? chosen.title : text;
+    const state = progress.slots[i];
+    if (state.misses.some((m) => m.toLowerCase() === label.toLowerCase())) {
+      statusLine.textContent = "You've already tried that one.";
+      return;
+    }
+    button.disabled = input.disabled = true;
+    try {
+      const response = await fetch("/daily/guess", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ number: puzzle.number, slot: i, guess, attempt: state.misses.length + 1 }),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      const body = await response.json();
+      if (body.correct) {
+        state.status = "solved";
+        state.answer = body.answer;
+      } else {
+        state.misses.push(label);
+        if (body.answer) { state.status = "failed"; state.answer = body.answer; }
+      }
+      statusLine.textContent = body.correct ? "Right!" : body.answer ? "Out of guesses." : "Not that one.";
+      saveProgress();
+      render();
+      if (state.status === "open") document.querySelector(`[aria-label="Guess for hidden film ${i + 1}"]`)?.focus();
+    } catch {
+      statusLine.textContent = "Couldn't check your guess. Please try again.";
+      button.disabled = input.disabled = false;
+    }
+  }
+  return row;
+}
+
+// 🟩 first guess, 🟨 second or third, 🟥 not found.
+function squares() {
+  return progress.slots.map((s) => (s.status === "failed" ? "🟥" : s.misses.length ? "🟨" : "🟩")).join("");
+}
+
+function renderDone() {
+  const done = document.getElementById("done");
+  const finished = progress.slots.every((s) => s.status !== "open");
+  done.hidden = !finished;
+  if (!finished) return;
+  const solved = progress.slots.filter((s) => s.status === "solved").length;
+  document.getElementById("result").textContent = `${squares()} · ${solved}/3`;
+}
+
+function shareText() {
+  const solved = progress.slots.filter((s) => s.status === "solved").length;
+  return `Movie Matcher #${puzzle.number} ${squares()} · ${solved}/3\n${location.origin}/daily`;
+}
+
+document.getElementById("share").addEventListener("click", async () => {
+  const text = shareText();
+  const note = document.getElementById("share-note");
+  const box = document.getElementById("share-text");
+  try {
+    await navigator.clipboard.writeText(text);
+    note.textContent = "Copied!";
+    box.hidden = true;
+  } catch {
+    // No clipboard access: show the text, selected, to copy by hand.
+    note.textContent = "Copy this:";
+    box.value = text;
+    box.hidden = false;
+    box.focus();
+    box.select();
+  }
+});
+
+async function start() {
+  try {
+    const response = await fetch("/daily/puzzle");
+    if (response.status === 404) { statusLine.textContent = "No puzzle today. Check back tomorrow!"; return; }
+    if (!response.ok) throw new Error(String(response.status));
+    puzzle = await response.json();
+  } catch {
+    statusLine.textContent = "Couldn't load today's puzzle.";
+    return;
+  }
+  document.getElementById("title").textContent = `Daily Challenge #${puzzle.number}`;
+  document.title = `Daily Challenge #${puzzle.number} · Movie Matcher`;
+  statusLine.textContent = "";
+  progress = loadProgress();
+  render();
+}
+
+start();
+</script>
+</body>
+</html>

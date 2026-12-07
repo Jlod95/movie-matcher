@@ -154,8 +154,9 @@ def cost(input_tokens: int, output_tokens: int) -> float:
     return (input_tokens * PRICE_INPUT + output_tokens * PRICE_OUTPUT) / 1e6
 
 
-def anthropic_llm() -> LLM:
-    """Claude Haiku via the Anthropic SDK. Reads ANTHROPIC_API_KEY from the env."""
+def anthropic_llm(schema: dict = NOTE_SCHEMA, max_tokens: int = 200) -> LLM:
+    """Claude Haiku via the Anthropic SDK, replying with JSON matching `schema`.
+    Reads ANTHROPIC_API_KEY from the env."""
     import anthropic
 
     client = anthropic.Anthropic(timeout=TIMEOUT_SECONDS, max_retries=MAX_RETRIES)
@@ -163,13 +164,13 @@ def anthropic_llm() -> LLM:
     def call(system: str, user: str) -> tuple[str, int, int]:
         response = client.messages.create(
             model=MODEL,
-            max_tokens=200,
+            max_tokens=max_tokens,
             system=system,
             messages=[{"role": "user", "content": user}],
-            thinking={"type": "disabled"},  # a one-line note needs no reasoning
+            thinking={"type": "disabled"},  # short notes and clues need no reasoning
             output_config={
                 "effort": "low",
-                "format": {"type": "json_schema", "schema": NOTE_SCHEMA},
+                "format": {"type": "json_schema", "schema": schema},
             },
         )
         if response.stop_reason != "end_turn":

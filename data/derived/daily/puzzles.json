@@ -1,0 +1,937 @@
+{
+ "format": 1,
+ "pool_size": 500,
+ "clue_version": "clues-v2",
+ "puzzles": [
+  {
+   "number": 1,
+   "date": "2026-12-07",
+   "films": [
+    "Q47075",
+    "Q484675",
+    "Q102225",
+    "Q18199330",
+    "Q232009"
+   ],
+   "clues": [
+    {
+     "left": "Like Scarface, it follows a ruthless killer drawn into the dangerous, violent drug underworld.",
+     "left_source": "llm",
+     "right": "Gary Oldman appears in its cast, and it follows a young protagonist entangled in a dark world.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Gary Oldman has a memorable cast role here, and it follows a young protagonist in a dangerous, morally tangled world.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a fantasy adventure full of magic, young wizards and hidden threats.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a whimsical fantasy adventure set in the wizarding world with magical creatures.",
+     "left_source": "llm",
+     "right": "Directed by David Yates, it shares the wizarding-world quest and visual style of the next film.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "date": "2026-12-08",
+   "films": [
+    "Q204662",
+    "Q19090",
+    "Q209170",
+    "Q218235",
+    "Q190050"
+   ],
+   "clues": [
+    {
+     "left": "Like The Sword in the Stone, it is an animated Disney fantasy with anthropomorphic animals in medieval England and a young hero.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a playful family fantasy comedy about kindness, fairness and a magical helper.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a playful family fantasy comedy about kindness, fairness and a magical helper.",
+     "left_source": "llm",
+     "right": "Like the next film, it's a fantasy film.",
+     "right_source": "fallback"
+    },
+    {
+     "left": "Like the previous film, it is a whimsical musical fantasy about a magical helper bringing warmth to a family's life.",
+     "left_source": "llm-retry",
+     "right": "Like Fight Club, it has an odd, unsettling tone and stars Helena Bonham Carter.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "date": "2026-12-09",
+   "films": [
+    "Q104845027",
+    "Q66738105",
+    "Q24871",
+    "Q42198",
+    "Q183081"
+   ],
+   "clues": [
+    {
+     "left": "Like Turning Red, it is an animated fantasy adventure about a young heroine mastering inherited magic, with Sandra Oh in a key voice role.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an adventure about a young heroine joining a fantastical land of humans and mythic creatures to fight a threat.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an adventure about a young heroine joining a fantastical land of humans and mythic creatures to fight a threat.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a sprawling action epic about meticulously planned, high-stakes conflict, with Wes Studi in a supporting role.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a sprawling action epic about meticulously planned, high-stakes conflict, with Wes Studi in a supporting role.",
+     "left_source": "llm",
+     "right": "Like No Country for Old Men, it is a tense crime thriller where a professional criminal is hunted by a relentless lawman.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "date": "2026-12-10",
+   "films": [
+    "Q27411",
+    "Q191803",
+    "Q199839",
+    "Q43051",
+    "Q36479"
+   ],
+   "clues": [
+    {
+     "left": "Like Scream, it stars Neve Campbell, and it follows a young woman facing danger and fear.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an animated musical adventure about a young animal with a wild spirit.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an animated musical adventure about a young animal with a wild spirit.",
+     "left_source": "llm",
+     "right": "Shares voice actor Sterling Holloway with the next film, and is set in a forest where a young animal grows up.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Shares voice actor Sterling Holloway with the previous film, and is a classic Disney forest tale about a young animal.",
+     "left_source": "llm",
+     "right": "Like The Lion King, it is an animated family drama about a young animal shaped by a parent's loss.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "date": "2026-12-11",
+   "films": [
+    "Q36092",
+    "Q18647981",
+    "Q190135",
+    "Q271189",
+    "Q171669"
+   ],
+   "clues": [
+    {
+     "left": "Like Lilo & Stitch, it is a Disney animated comedy with a big heart and an unlikely bond.",
+     "left_source": "llm",
+     "right": "A musical animated adventure about a young heroine drawn to the sea, written and directed by Musker and Clements.",
+     "right_source": "llm"
+    },
+    {
+     "left": "A musical animated adventure about a young seafaring heroine, written and directed by the same pair as the next film.",
+     "left_source": "llm",
+     "right": "Shares its directors and writers, John Musker and Ron Clements, with the next film.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Shares its directors, John Musker and Ron Clements, and several voice cast members with the previous film.",
+     "left_source": "llm",
+     "right": "An animated family musical where a young hero defies the gods of his world, with Danny DeVito in the cast.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "date": "2026-12-12",
+   "films": [
+    "Q39722",
+    "Q202371",
+    "Q174811",
+    "Q164103",
+    "Q108839994"
+   ],
+   "clues": [
+    {
+     "left": "Like The Rescuers, it is an animated fantasy adventure with a young boy and a rare creature.",
+     "left_source": "llm",
+     "right": "Like the next film, it follows a young boy's wondrous rescue-driven journey to a wild, distant place.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an animated adventure built around a boy and a rare creature.",
+     "left_source": "llm",
+     "right": "Like the next film, it follows a stubborn, obsessive man whose determination carries him through loss.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it centres on a stubborn man whose obsessive drive shapes an unlikely journey.",
+     "left_source": "llm",
+     "right": "Like Oppenheimer, it is a biographical drama about a brilliant mind under government and personal pressure.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "date": "2026-12-13",
+   "films": [
+    "Q18604504",
+    "Q221168",
+    "Q160560",
+    "Q192934",
+    "Q202326"
+   ],
+   "clues": [
+    {
+     "left": "Like Suicide Squad, it assembles a team of powered outcasts facing a dangerous, out-of-control threat.",
+     "left_source": "llm",
+     "right": "Ian McKellen stars in it, and like the next film it pits a determined hero against a secretive, powerful foe.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Ian McKellen stars in the previous film, and like it this one pits a determined hero against a secretive, powerful threat.",
+     "left_source": "llm",
+     "right": "Ron Howard directs it and Tom Hanks stars as symbologist Robert Langdon, with Akiva Goldsman writing, as in the next film.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Ron Howard directs the previous film with Tom Hanks as symbologist Robert Langdon, and this one returns Tom Hanks to the same role.",
+     "left_source": "llm",
+     "right": "Like The Godfather Part III, it is a crime-driven drama about power, secrets and shadowy conspiracies inside the Vatican.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "date": "2026-12-14",
+   "films": [
+    "Q104814",
+    "Q15648198",
+    "Q20856802",
+    "Q171861",
+    "Q193573"
+   ],
+   "clues": [
+    {
+     "left": "Like Aliens, it is a relentless struggle against overwhelming odds, and co-star Paul Reiser also appears in its cast.",
+     "left_source": "llm",
+     "right": "Its driven young hero chases greatness through intense, music-focused drama, sacrificing relationships along the way, much like the next film.",
+     "right_source": "llm-retry"
+    },
+    {
+     "left": "Shares its director, Damien Chazelle, with the previous film.",
+     "left_source": "fallback",
+     "right": "A romantic comedy drama about aspiring Hollywood performers chasing dreams while their love story unfolds amid changing industry times.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a romantic comedy drama about aspiring Hollywood performers chasing dreams and love.",
+     "left_source": "llm",
+     "right": "Moulin Rouge! shares its romance-drama tone, with a bittersweet love story set in show business amid glamour and heartbreak.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "date": "2026-12-15",
+   "films": [
+    "Q191753",
+    "Q215617",
+    "Q188439",
+    "Q215518",
+    "Q105387"
+   ],
+   "clues": [
+    {
+     "left": "Like Cinderella, it is a Disney animated fairy tale with a kind heroine, a prince, and musical numbers.",
+     "left_source": "llm",
+     "right": "Like the next film, it centres on a princess under a curse and a romance that breaks the spell.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an animated fairy tale about a princess confined by magic and a wicked enchantress.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an animated Disney musical with a plucky heroine and a sly lovable companion.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an animated Disney musical about a plucky heroine on a fairy-tale adventure.",
+     "left_source": "llm",
+     "right": "Shares voice actor Frank Welker with the next film, a fantastical adventure about a magical lamp.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "date": "2026-12-16",
+   "films": [
+    "Q487181",
+    "Q23010088",
+    "Q229808",
+    "Q23006268",
+    "Q622769"
+   ],
+   "clues": [
+    {
+     "left": "Like Requiem for a Dream, it features Jennifer Connelly in a cast role, though it's a superhero tale of a teen balancing school and crime-fighting.",
+     "left_source": "llm",
+     "right": "Shares superhero and coming-of-age tone with the next film, following a teenage hero balancing school, friendship and crime-fighting.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Shares its superhero genre and Stan Lee credit with the previous film, following a teen hero balancing school and crime-fighting.",
+     "left_source": "llm",
+     "right": "A superhero thriller where Stan Lee is credited as cast and writer, as with the next film.",
+     "right_source": "llm"
+    },
+    {
+     "left": "A superhero thriller sharing Stan Lee's cast and writer credits with the previous film.",
+     "left_source": "llm",
+     "right": "Like Man of Steel, it is a superhero film about an alien-powered hero facing a threat that tests his moral purpose.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "date": "2026-12-17",
+   "films": [
+    "Q189330",
+    "Q223359",
+    "Q736731",
+    "Q842306",
+    "Q869741"
+   ],
+   "clues": [
+    {
+     "left": "Like the Dark Knight Rises, it stars Anne Hathaway as a hero dragged into a fight she never sought, but in a lighter animated adventure.",
+     "left_source": "llm",
+     "right": "Its bright, energetic animated fantasy and samba-filled South American setting carry over into the next film's joyful musical adventure.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a family-friendly animated comedy with lively musical numbers and colorful South American settings full of exotic birds.",
+     "left_source": "llm",
+     "right": "Shares writers, directors and cast, including Clarence Nash as Donald, with the next film, a wartime Disney anthology touring Latin America.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a wartime Disney anthology blending live action and animation, with Donald Duck and Jose Carioca on colorful musical travels.",
+     "left_source": "llm",
+     "right": "Like Melody Time, it mixes live action and animation in a string of short musical segments, with several writers and directors in common.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "date": "2026-12-18",
+   "films": [
+    "Q171048",
+    "Q187726",
+    "Q213787",
+    "Q486609",
+    "Q323827"
+   ],
+   "clues": [
+    {
+     "left": "Like Toy Story, it pairs fantasy comedy with a buddy bond, written by Pete Docter and Andrew Stanton.",
+     "left_source": "llm",
+     "right": "Shares writer Jonathan Roberts with the next film, a lonely outsider's tale of warmth and friendship.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Shares writer Jonathan Roberts with the previous film, a lonely outsider's Disney fantasy of unexpected friendship.",
+     "left_source": "llm",
+     "right": "Shares Frank Welker in the cast with the next film, an animated musical fantasy drama about a young outsider.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Shares Frank Welker in the cast with the previous film, an animated musical drama about a young outsider seeking their place.",
+     "left_source": "llm",
+     "right": "Set in early twentieth-century Russia, it follows a young woman whose life is shaped by revolution, like Doctor Zhivago.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "date": "2026-12-19",
+   "films": [
+    "Q64211112",
+    "Q62721520",
+    "Q165817",
+    "Q190643",
+    "Q183066"
+   ],
+   "clues": [
+    {
+     "left": "Like Doctor Strange, it stars Benedict Cumberbatch, but in a tense wartime survival story.",
+     "left_source": "llm",
+     "right": "Shares Andrew Scott in the cast with the next film, both gripping war dramas behind enemy lines.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Shares Andrew Scott in the cast with the previous film, both gripping war dramas behind enemy lines.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a gritty war drama about American infantry squads in brutal combat.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it follows American infantry squads through brutal combat and moral doubt.",
+     "left_source": "llm",
+     "right": "Like The Hurt Locker, it puts viewers inside infantry units and the psychological toll of war.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "date": "2026-12-20",
+   "films": [
+    "Q189875",
+    "Q134430",
+    "Q246283",
+    "Q172271",
+    "Q191040"
+   ],
+   "clues": [
+    {
+     "left": "Like Alice in Wonderland, it is a Disney animated fantasy musical with a whimsical, dreamlike world.",
+     "left_source": "llm",
+     "right": "A fairy-tale princess story full of magic and songs, sharing its enchanted, sing-along spirit with the next film.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a fairy-tale fantasy about a princess, magic and a bond between characters, with musical numbers.",
+     "left_source": "llm",
+     "right": "Shares the theme of icy or magical powers and a bitter rift between sisters or lovers with the next film.",
+     "right_source": "llm"
+    },
+    {
+     "left": "A fairy-tale fantasy about a royal family, magic and a sisterly rift, much like the previous film.",
+     "left_source": "llm",
+     "right": "Stars Angelina Jolie, like Mr. & Mrs. Smith, in a story about a fierce, vengeful heroine facing betrayal.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "date": "2026-12-21",
+   "films": [
+    "Q104137",
+    "Q15624215",
+    "Q20382729",
+    "Q13417189",
+    "Q2579784"
+   ],
+   "clues": [
+    {
+     "left": "Like Unforgiven, it stars Morgan Freeman in a grim drama about a woman pushed into violent transformation.",
+     "left_source": "llm",
+     "right": "Like the next film, it follows a woman whose extraordinary experience reshapes her grasp of time and perception.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it follows a woman whose extraordinary experience reshapes her grasp of time and perception.",
+     "left_source": "llm",
+     "right": "Like the next film, it centres on first contact and a parent's emotional bond amid an uncertain future.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a cerebral sci-fi drama about first contact with a parent's bond at its core.",
+     "left_source": "llm",
+     "right": "Like Gravity, it is a sci-fi survival drama where astronauts face the dangers of space to get home.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 16,
+   "date": "2026-12-22",
+   "films": [
+    "Q18407657",
+    "Q719915",
+    "Q329316",
+    "Q126796",
+    "Q179673"
+   ],
+   "clues": [
+    {
+     "left": "Like Captain America: Civil War, it stars Martin Freeman and follows heroes on a perilous quest.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a fantasy adventure with a band of unlikely heroes battling dark forces.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a fantasy adventure with a band of unlikely heroes battling dark forces.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an animated fantasy about a young protagonist on a quest through a magical land.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an animated fantasy about a young protagonist who defies expectations.",
+     "left_source": "llm",
+     "right": "Like Beauty and the Beast, it is a warm animated fairy tale centred on a headstrong heroine and an enchantment.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 17,
+   "date": "2026-12-23",
+   "films": [
+    "Q47703",
+    "Q42047",
+    "Q184768",
+    "Q9321426",
+    "Q190910"
+   ],
+   "clues": [
+    {
+     "left": "Like The Godfather, it follows a young outsider drawn into a mafia family's violent criminal world.",
+     "left_source": "llm",
+     "right": "Its gritty gangster rise-and-betrayal story is echoed by the next film's Mafia epic, with De Niro in both.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it charts the Mafia's rise and corruption with crime drama and thriller tension.",
+     "left_source": "llm",
+     "right": "Its family-history flashbacks and memory-driven structure lead into the next film's animated quest.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it uses a flashback structure exploring family history and memory across past and present.",
+     "left_source": "llm",
+     "right": "Its lovable misfit on a quest to reunite with loved ones shares an animated family adventure tone with the next film.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 18,
+   "date": "2026-12-24",
+   "films": [
+    "Q7737199",
+    "Q179503",
+    "Q610502",
+    "Q132863",
+    "Q25139"
+   ],
+   "clues": [
+    {
+     "left": "Like The Good Dinosaur, it is an animated family adventure where a young hero journeys through a prehistoric world full of surviving dinosaurs.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an animated comedy about small creatures thrust into a bigger, dangerous world and forced to find courage.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an animated comedy about small creatures thrust into a bigger, dangerous world and forced to find courage.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an animated family comedy about an anxious hero leaving home on a journey of self-discovery.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an animated family comedy about an anxious hero leaving home on a journey of self-discovery.",
+     "left_source": "llm",
+     "right": "Like American Beauty, it centers on a father whose ordinary life is upended, with Allison Janney in a supporting role.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 19,
+   "date": "2026-12-25",
+   "films": [
+    "Q103569",
+    "Q207698",
+    "Q180098",
+    "Q51668",
+    "Q217189"
+   ],
+   "clues": [
+    {
+     "left": "Like Alien, it is an action film from director Ridley Scott, centred on a lone protagonist in a hostile world.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a sweeping epic where a nobleman seeks redemption amid vast battles and faith-driven drama.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a sweeping epic where a nobleman seeks redemption amid battles and faith-driven drama.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a sword-and-sandal drama set in first-century Judea, exploring faith and the clash with Rome.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a sword-and-sandal drama set in first-century Judea, exploring faith and the clash with Rome.",
+     "left_source": "llm",
+     "right": "Like The Seventh Seal, it is a sombre historical drama wrestling with faith, sin and divine judgment.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 20,
+   "date": "2026-12-26",
+   "films": [
+    "Q150804",
+    "Q109116",
+    "Q152857",
+    "Q483941",
+    "Q167726"
+   ],
+   "clues": [
+    {
+     "left": "Like The Pianist, it is a war drama about a Jewish protagonist struggling to survive Nazi persecution.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a war drama showing the brutality of Nazi Germany and its collapse.",
+     "right_source": "llm-retry"
+    },
+    {
+     "left": "Like the previous film, it is a war drama about the final grim days of Nazi Germany.",
+     "left_source": "llm-retry",
+     "right": "Shares a star, Alexander Held, with the next film.",
+     "right_source": "fallback"
+    },
+    {
+     "left": "Like the previous film, it is a sombre war drama, sharing actors Alexander Held and Götz Otto with it.",
+     "left_source": "llm-retry",
+     "right": "Shares its director, Steven Spielberg, with Jurassic Park.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 21,
+   "date": "2026-12-27",
+   "films": [
+    "Q55436290",
+    "Q187278",
+    "Q215365",
+    "Q40302",
+    "Q18002795"
+   ],
+   "clues": [
+    {
+     "left": "Like Barbie, it is a comedy about toys discovering the real world and their own identities.",
+     "left_source": "llm",
+     "right": "Shares Estelle Harris, who voices a role in both, with the next film's buddy comedy drama warmth.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Shares Estelle Harris with the previous film, a warm animated buddy comedy drama about love and loyalty.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an animated family adventure about a journey far from home.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an animated family drama about a young animal's bond with an unexpected friend.",
+     "left_source": "llm",
+     "right": "Like The Revenant, it is a drama about survival and loyalty where the wilderness tests companions.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 22,
+   "date": "2026-12-28",
+   "films": [
+    "Q637212",
+    "Q60997779",
+    "Q13619743",
+    "Q160060",
+    "Q207921"
+   ],
+   "clues": [
+    {
+     "left": "Shares its director, Pierre Coffin, with Despicable Me 2.",
+     "left_source": "fallback",
+     "right": "Like the next film, it has Kyle Balda and Pierre Coffin directing and Steve Carell voicing Gru.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Shares its director, Kyle Balda, with the previous film.",
+     "left_source": "fallback",
+     "right": "Geoffrey Rush appears in it, but the next film is a warm historical drama about overcoming a stammer.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Geoffrey Rush appears in it, though in a very different role from the previous film's playful animated caper.",
+     "left_source": "llm",
+     "right": "Like Chariots of Fire, it is a British biographical drama about a real figure overcoming personal obstacles.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 23,
+   "date": "2026-12-29",
+   "films": [
+    "Q83161",
+    "Q465275",
+    "Q206124",
+    "Q484048",
+    "Q595"
+   ],
+   "clues": [
+    {
+     "left": "Like Charlotte's Web 2, it centres on clever farm animals outwitting human farmers with a warm, loyal-friendship tone.",
+     "left_source": "llm",
+     "right": "Like the next film, it stars Owen Wilson and features a restless protagonist escaping into a fantasy world for absurd comedy.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it stars Owen Wilson and follows a restless protagonist who escapes into fantasy for comedy.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a whimsical romantic comedy set in Paris with a dreamy, imaginative take on life.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a whimsical Paris romantic comedy where a dreamy spin on everyday life drives the story.",
+     "left_source": "llm",
+     "right": "Like The Intouchables, it is a warm French comedy-drama about an unlikely friendship bringing joy to lonely lives.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 24,
+   "date": "2026-12-30",
+   "films": [
+    "Q133654",
+    "Q155476",
+    "Q192212",
+    "Q213208",
+    "Q182153"
+   ],
+   "clues": [
+    {
+     "left": "Like The Silence of the Lambs, it is a crime thriller centred on an undercover investigation and a tense hunt.",
+     "left_source": "llm",
+     "right": "Its action-packed car chases and secret-agent intrigue echo the next film's spy-style excitement.",
+     "right_source": "llm"
+    },
+    {
+     "left": "It shares its action and crime genres with the previous film, built around high-speed street racing and criminal schemes.",
+     "left_source": "llm",
+     "right": "Its international espionage and bold vehicle-driven stunts lead into the final film's drift-racing culture.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a fast-car action adventure full of spy-style intrigue and chases.",
+     "left_source": "llm",
+     "right": "Its young hotshot driver story mirrors the next film, a 2006 tale of high-stakes racing and rivalries.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 25,
+   "date": "2026-12-31",
+   "films": [
+    "Q76479",
+    "Q19069",
+    "Q233464",
+    "Q116845",
+    "Q488655"
+   ],
+   "clues": [
+    {
+     "left": "Like A Fistful of Dollars, it follows a lone drifter who takes on corrupt bandits in a small Mexican village.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a drama that shares screenwriter Walter Bernstein with it.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a drama co-written by Walter Bernstein, with sharp dialogue and character-driven storytelling.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an offbeat romantic comedy about messy, anxious searches for love.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a witty romantic comedy full of talky humor and neurotic characters.",
+     "left_source": "llm",
+     "right": "Like Groundhog Day, it is a comedy about a character with personal struggles who finds unexpected growth and hope.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 26,
+   "date": "2027-01-01",
+   "films": [
+    "Q47300912",
+    "Q20001199",
+    "Q83808444",
+    "Q207536",
+    "Q151599"
+   ],
+   "clues": [
+    {
+     "left": "Like Once Upon a Time in Hollywood, this comedy has a nostalgic streak and Kurt Russell in a memorable supporting role.",
+     "left_source": "llm",
+     "right": "A sprawling space adventure with a playful tone, it shares sci-fi scale and Michelle Yeoh's presence with the next film.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Another sci-fi adventure with sprawling universes, it features Michelle Yeoh, linking back to the previous film's cast.",
+     "left_source": "llm",
+     "right": "A science fiction action film bending reality across many realities, where identities and choices are pushed to their limits.",
+     "right_source": "llm"
+    },
+    {
+     "left": "A science fiction action film bending reality across many realities, where identities and choices are pushed to their limits, like the previous film.",
+     "left_source": "llm",
+     "right": "A science fiction film that shares its genre with Metropolis, exploring a future world of machines and humanity.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 27,
+   "date": "2027-01-02",
+   "films": [
+    "Q172284",
+    "Q184701",
+    "Q174385",
+    "Q243643",
+    "Q18602670"
+   ],
+   "clues": [
+    {
+     "left": "Like Lady and the Tramp, it is a Disney animated musical about pampered pets, romance and family mishaps in charming European settings.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a whimsical fantasy adventure with a playful, mischievous tone.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a whimsical fantasy journey with a playful, mischievous tone built around a lovable cat.",
+     "left_source": "llm",
+     "right": "Like the next film, it features Stephen Fry and Geraldine James in supporting roles amid eccentric characters and danger.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it features Stephen Fry and Geraldine James in eccentric, fantastical or puzzle-driven roles.",
+     "left_source": "llm",
+     "right": "Like Spectre, it is an action-packed adventure where a brilliant hero pursues a shadowy mastermind across Europe.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 28,
+   "date": "2027-01-03",
+   "films": [
+    "Q14920425",
+    "Q209481",
+    "Q146673",
+    "Q208696",
+    "Q188035"
+   ],
+   "clues": [
+    {
+     "left": "Like Gone Girl, it explores a marriage poisoned by secrets, suspicion and a husband's infidelity.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an erotic thriller about a man's sexual obsession pulling him into danger.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an erotic thriller where a man's obsession draws him into manipulative women's traps.",
+     "left_source": "llm",
+     "right": "Shares actor Wayne Knight in its cast with the next film.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Shares actor Wayne Knight in its cast with the previous film.",
+     "left_source": "llm",
+     "right": "Like Apocalypto, it follows a young character shaped by the jungle, where survival and family loyalty drive the story.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 29,
+   "date": "2027-01-04",
+   "films": [
+    "Q35951",
+    "Q216153",
+    "Q6144664",
+    "Q208269",
+    "Q18154496"
+   ],
+   "clues": [
+    {
+     "left": "Like Ice Age: Continental Drift, it is a comedy adventure with Denis Leary in the cast.",
+     "left_source": "llm",
+     "right": "Like the next film, it is an animated family adventure featuring John Ratzenberger and Richard Kind.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is an animated family adventure featuring John Ratzenberger and Richard Kind.",
+     "left_source": "llm",
+     "right": "Like the next film, it explores memory and emotion inside the mind on a fantastical journey.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it explores memory and emotion inside the mind on a fantastical journey.",
+     "left_source": "llm",
+     "right": "Like Spotlight, it stars Mark Ruffalo and follows characters confronting painful truths they'd rather forget.",
+     "right_source": "llm"
+    }
+   ]
+  },
+  {
+   "number": 30,
+   "date": "2027-01-05",
+   "films": [
+    "Q485983",
+    "Q219421",
+    "Q163872",
+    "Q42759035",
+    "Q61117344"
+   ],
+   "clues": [
+    {
+     "left": "Like Shrek 2, it is a fantasy comedy about an ordinary man transformed into a wild, slapstick figure.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a superhero story about a masked figure fighting crime in a corrupt city.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a superhero story about a masked figure fighting crime in a corrupt city.",
+     "left_source": "llm",
+     "right": "Like the next film, it is a gritty crime thriller set in chaotic Gotham, driven by an unpredictable criminal.",
+     "right_source": "llm"
+    },
+    {
+     "left": "Like the previous film, it is a gritty crime drama set in Gotham centering on a chaotic criminal.",
+     "left_source": "llm",
+     "right": "Like The Batman, it is a bleak Gotham crime drama about a troubled loner pulled into corruption and unrest.",
+     "right_source": "llm"
+    }
+   ]
+  }
+ ]
+}

@@ -400,6 +400,21 @@ def find_chains(
     return chains
 
 
+def link_evidence(graph: dict, a: str, b: str) -> dict:
+    """What links films a and b, for people to read: the scores, the shared
+    genres (a's names) and the shared people with their roles."""
+    films, link = graph["films"], graph["links"][a][b]
+    genres_b = {g["id"] for g in films[b]["genres"]}
+    people = link["people"]["people"] if link["people"] else []
+    return {
+        "plot_match": link["match"],
+        "plot_similarity": link["plot_similarity"],
+        "genre_overlap": link["genre_overlap"],
+        "shared_genres": [g["name"] for g in films[a]["genres"] if g["id"] in genres_b],
+        "shared_people": [{"name": p["name"], "role": p["role"]} for p in people],
+    }
+
+
 def chain_tier(
     graph: dict, start_id: str, end_id: str, max_fallbacks: int = MAX_FALLBACKS
 ) -> int | None:
