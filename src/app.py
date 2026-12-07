@@ -303,8 +303,9 @@ def daily_by_number(number) -> dict:
 
 @app.get("/daily/puzzle")
 def daily_puzzle() -> dict:
-    """Today's puzzle (London date): the two ends and the clues. The hidden
-    films are never sent; guesses are checked by /daily/guess."""
+    """Today's puzzle (London date): the two ends and one clue per link
+    (four: start-1, 1-2, 2-3, 3-end). The hidden films are never sent;
+    guesses are checked by /daily/guess."""
     puzzle = puzzle_for(state["daily"], london_today())
     if puzzle is None:
         raise HTTPException(404, "No puzzle today")
@@ -314,7 +315,7 @@ def daily_puzzle() -> dict:
         "date": puzzle["date"],
         "start": film_summary(films[0]),
         "end": film_summary(films[-1]),
-        "clues": [{"left": c["left"], "right": c["right"]} for c in puzzle["clues"]],
+        "links": [link["clue"] for link in puzzle["links"]],
         "guesses_per_slot": GUESSES_PER_SLOT,
     }
 

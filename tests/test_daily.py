@@ -49,9 +49,17 @@ def test_fallback_clue_never_names_a_hidden_film():
         "shared_genres": ["crime film"],
         "shared_people": [{"name": "Heat Miser", "role": "cast"}],
     }
-    clue = fallback_clue(evidence, "the next film", ["Heat"])
+    clue = fallback_clue(evidence, ["Heat"])
     assert not leaks(clue, ["Heat"])
-    assert clue == "Like the next film, it's a crime film."
+    assert clue == "Both are crime films."
+
+
+def test_fallback_clue_prefers_a_shared_director():
+    evidence = {
+        "shared_genres": ["crime film"],
+        "shared_people": [{"name": "Michael Mann", "role": "director, writer"}],
+    }
+    assert fallback_clue(evidence, ["Heat"]) == "Both were directed by Michael Mann."
 
 
 def test_saved_puzzles_never_name_a_hidden_film():
@@ -61,9 +69,10 @@ def test_saved_puzzles_never_name_a_hidden_film():
         films = state["graph"]["films"]
         for puzzle in puzzles:
             hidden = [films[f]["label"] for f in puzzle["films"][1:4]]
-            for clue in puzzle["clues"]:
-                assert not leaks(clue["left"], hidden), (puzzle["number"], clue)
-                assert not leaks(clue["right"], hidden), (puzzle["number"], clue)
+            assert len(puzzle["links"]) == 4, puzzle["number"]
+            for link in puzzle["links"]:
+                assert link["clue"].strip(), puzzle["number"]
+                assert not leaks(link["clue"], hidden), (puzzle["number"], link)
 
 
 def test_saved_puzzles_repeat_no_film_within_30_days():
@@ -161,7 +170,8 @@ def test_puzzle_endpoint_hides_the_answers(client, first_day):
     assert body["number"] == first_day["number"]
     assert body["start"]["id"] == first_day["films"][0]
     assert body["end"]["id"] == first_day["films"][4]
-    assert len(body["clues"]) == 3
+    assert len(body["links"]) == 4
+    assert all(isinstance(clue, str) and clue for clue in body["links"])
     text = str(body)
     for hidden in first_day["films"][1:4]:
         assert hidden not in text

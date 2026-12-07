@@ -35,16 +35,18 @@
   .end { font-weight: 600; }
   .end .year, .answer .year { color: var(--muted); font-weight: 400; }
   .end small { display: block; color: var(--muted); font-weight: 400; font-size: .8rem; }
-  .arrow { text-align: center; color: var(--muted); line-height: 1; padding: 6px 0; }
+  .link {
+    display: flex; gap: 10px; align-items: center; margin: 0 0 0 24px;
+    padding: 10px 0 10px 18px; border-left: 2px solid var(--line); font-size: .95rem;
+  }
+  .link .arrow { color: var(--accent); font-weight: 700; font-size: 1.1rem; line-height: 1; }
   .slot h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
-  .clue { margin: 0 0 6px; font-size: .95rem; }
-  .clue b { color: var(--muted); font-weight: 600; }
   .slot.solved { border-color: var(--right); background: var(--right-soft); }
   .slot.failed { border-color: var(--wrong); background: var(--wrong-soft); }
-  .answer { font-weight: 600; margin-top: 8px; }
+  .answer { font-weight: 600; }
   .solved .answer { color: var(--right); }
   .failed .answer::before { content: "Answer: "; font-weight: 400; color: var(--muted); }
-  .guess-row { display: flex; gap: 8px; margin-top: 10px; }
+  .guess-row { display: flex; gap: 8px; }
   .picker { position: relative; flex: 1; }
   input {
     width: 100%; padding: 9px 12px; font: inherit; color: var(--text);
@@ -80,7 +82,7 @@
 <main>
   <a class="back" href="/">← Movie Matcher</a>
   <h1 id="title">Daily Challenge</h1>
-  <p class="lede">Find the three hidden films that link the first film to the last. Each has two clues: one about the film before it, one about the film after. Three guesses per film.</p>
+  <p class="lede">Find the three hidden films that link the first film to the last. Each link says what the two films on either side of it have in common. Three guesses per film.</p>
   <p id="status" role="status">Loading today's puzzle…</p>
   <ol class="board" id="board"></ol>
   <section id="done" hidden>
@@ -138,22 +140,27 @@ function endCard(film, label) {
 function render() {
   board.replaceChildren();
   board.append(endCard(puzzle.start, "First film"));
-  puzzle.clues.forEach((clue, i) => {
-    board.append(el("li", "arrow", "↓"));
-    board.append(renderSlot(i, clue));
+  puzzle.links.forEach((clue, i) => {
+    board.append(linkRow(clue));
+    if (i < 3) board.append(renderSlot(i));
   });
-  board.append(el("li", "arrow", "↓"));
   board.append(endCard(puzzle.end, "Last film"));
   renderDone();
 }
 
-function renderSlot(i, clue) {
+// The clue for one link: what the films above and below it share.
+function linkRow(clue) {
+  const li = el("li", "link");
+  const arrow = el("span", "arrow", "↕");
+  arrow.setAttribute("aria-hidden", "true");
+  li.append(arrow, el("span", "", clue));
+  return li;
+}
+
+function renderSlot(i) {
   const state = progress.slots[i];
   const li = el("li", `slot ${state.status === "open" ? "" : state.status}`);
   li.append(el("h2", "", `Hidden film ${i + 1}`));
-  const left = el("p", "clue"); left.append(el("b", "", "↑ "), clue.left);
-  const right = el("p", "clue"); right.append(el("b", "", "↓ "), clue.right);
-  li.append(left, right);
 
   if (state.status !== "open") {
     const answer = el("div", "answer");

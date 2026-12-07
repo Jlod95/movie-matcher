@@ -86,23 +86,22 @@ def genre_word(name: str) -> str:
     return name.removesuffix(" film")
 
 
-def fallback_clue(evidence: dict, neighbour: str, hidden_titles: list[str]) -> str:
-    """A plain clue from the link's facts, for when the LLM's clue is unusable.
-    `neighbour` is a visible film's title or "the previous film"/"the next film"."""
+def fallback_clue(evidence: dict, hidden_titles: list[str]) -> str:
+    """A plain link clue from the link's facts, for when the LLM's is unusable."""
     people, genres = evidence["shared_people"], evidence["shared_genres"]
     options = []
     if people:
         person = people[0]
         roles = person["role"].split(", ")
         if "director" in roles:
-            options.append(f"Shares its director, {person['name']}, with {neighbour}.")
+            options.append(f"Both were directed by {person['name']}.")
         elif "writer" in roles:
-            options.append(f"Shares a writer, {person['name']}, with {neighbour}.")
+            options.append(f"Both were written by {person['name']}.")
         else:
-            options.append(f"Shares a star, {person['name']}, with {neighbour}.")
+            options.append(f"{person['name']} appears in both.")
     if genres:
-        options.append(f"Like {neighbour}, it's a {genre_word(genres[0])} film.")
-    options.append(f"Linked to {neighbour} by story and feel.")
+        options.append(f"Both are {genre_word(genres[0])} films.")
+    options.append("The two share a similar story and feel.")
     for clue in options:
         if not leaks(clue, hidden_titles):
             return clue

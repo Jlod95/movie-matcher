@@ -1,7 +1,7 @@
 {
- "format": 1,
+ "format": 2,
  "pool_size": 500,
- "clue_version": "clues-v2",
+ "clue_version": "clues-v3",
  "puzzles": [
   {
    "number": 1,
@@ -13,24 +13,22 @@
     "Q18199330",
     "Q232009"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Scarface, it follows a ruthless killer drawn into the dangerous, violent drug underworld.",
-     "left_source": "llm",
-     "right": "Gary Oldman appears in its cast, and it follows a young protagonist entangled in a dark world.",
-     "right_source": "llm"
+     "clue": "Both are gritty crime stories about violent outsider killers drawn into the dangerous drug underworld.",
+     "source": "llm"
     },
     {
-     "left": "Gary Oldman has a memorable cast role here, and it follows a young protagonist in a dangerous, morally tangled world.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a fantasy adventure full of magic, young wizards and hidden threats.",
-     "right_source": "llm"
+     "clue": "Both star Gary Oldman in a memorable cast role, and both follow a young protagonist pulled into a dark world.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a whimsical fantasy adventure set in the wizarding world with magical creatures.",
-     "left_source": "llm",
-     "right": "Directed by David Yates, it shares the wizarding-world quest and visual style of the next film.",
-     "right_source": "llm"
+     "clue": "Both are whimsical fantasy adventures in the wizarding world, full of magical creatures and young wizards facing hidden threats.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are wizarding-world fantasy adventures and were directed by David Yates, sharing a familiar tone and visual style.",
+     "source": "llm"
     }
    ]
   },
@@ -44,24 +42,22 @@
     "Q218235",
     "Q190050"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like The Sword in the Stone, it is an animated Disney fantasy with anthropomorphic animals in medieval England and a young hero.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a playful family fantasy comedy about kindness, fairness and a magical helper.",
-     "right_source": "llm"
+     "clue": "Both are animated Disney fantasies set in medieval England, directed by Wolfgang Reitherman, following a young hero and a wise mentor.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a playful family fantasy comedy about kindness, fairness and a magical helper.",
-     "left_source": "llm",
-     "right": "Like the next film, it's a fantasy film.",
-     "right_source": "fallback"
+     "clue": "Both are family-friendly fantasy comedies with whimsical, magical characters bringing warmth and mischief to stories about kindness and fairness.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a whimsical musical fantasy about a magical helper bringing warmth to a family's life.",
-     "left_source": "llm-retry",
-     "right": "Like Fight Club, it has an odd, unsettling tone and stars Helena Bonham Carter.",
-     "right_source": "llm"
+     "clue": "Both are whimsical family fantasies about a magical, eccentric figure bringing wonder into ordinary, struggling lives.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both feature an odd, unsettling tone and star Helena Bonham Carter, with a quirky take on excess and temptation.",
+     "source": "llm"
     }
    ]
   },
@@ -75,24 +71,22 @@
     "Q42198",
     "Q183081"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Turning Red, it is an animated fantasy adventure about a young heroine mastering inherited magic, with Sandra Oh in a key voice role.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an adventure about a young heroine joining a fantastical land of humans and mythic creatures to fight a threat.",
-     "right_source": "llm"
+     "clue": "Both are animated fantasy adventures about a young heroine mastering inherited magic while balancing family and friendship.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an adventure about a young heroine joining a fantastical land of humans and mythic creatures to fight a threat.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a sprawling action epic about meticulously planned, high-stakes conflict, with Wes Studi in a supporting role.",
-     "right_source": "llm"
+     "clue": "Both follow a fearless young heroine who sets out across a fantastical land of mythic creatures and fights an ancient threat.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a sprawling action epic about meticulously planned, high-stakes conflict, with Wes Studi in a supporting role.",
-     "left_source": "llm",
-     "right": "Like No Country for Old Men, it is a tense crime thriller where a professional criminal is hunted by a relentless lawman.",
-     "right_source": "llm"
+     "clue": "Both are sprawling action epics built around meticulously planned, high-stakes conflicts, with Wes Studi in a supporting role.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are tense crime thrillers where a professional criminal is hunted by a relentless lawman in a gritty neo-noir world.",
+     "source": "llm"
     }
    ]
   },
@@ -106,24 +100,22 @@
     "Q43051",
     "Q36479"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Scream, it stars Neve Campbell, and it follows a young woman facing danger and fear.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an animated musical adventure about a young animal with a wild spirit.",
-     "right_source": "llm"
+     "clue": "Both star Neve Campbell in a central role, with one a tense thriller and the other an animated family tale.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an animated musical adventure about a young animal with a wild spirit.",
-     "left_source": "llm",
-     "right": "Shares voice actor Sterling Holloway with the next film, and is set in a forest where a young animal grows up.",
-     "right_source": "llm"
+     "clue": "Both are animated musical adventures set in the jungle, following a young animal with a wild, carefree spirit.",
+     "source": "llm"
     },
     {
-     "left": "Shares voice actor Sterling Holloway with the previous film, and is a classic Disney forest tale about a young animal.",
-     "left_source": "llm",
-     "right": "Like The Lion King, it is an animated family drama about a young animal shaped by a parent's loss.",
-     "right_source": "llm"
+     "clue": "Both are classic Disney animated musicals set in the forest, with Sterling Holloway in the voice cast.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are animated family dramas about a young animal growing up in the wild after losing a loving parent.",
+     "source": "llm"
     }
    ]
   },
@@ -137,24 +129,22 @@
     "Q271189",
     "Q171669"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Lilo & Stitch, it is a Disney animated comedy with a big heart and an unlikely bond.",
-     "left_source": "llm",
-     "right": "A musical animated adventure about a young heroine drawn to the sea, written and directed by Musker and Clements.",
-     "right_source": "llm"
+     "clue": "Both are Disney animated comedies with big hearts, centering on an unlikely bond and a family-minded adventure.",
+     "source": "llm"
     },
     {
-     "left": "A musical animated adventure about a young seafaring heroine, written and directed by the same pair as the next film.",
-     "left_source": "llm",
-     "right": "Shares its directors and writers, John Musker and Ron Clements, with the next film.",
-     "right_source": "llm"
+     "clue": "Both are animated musical adventures about a young heroine drawn to the sea and a deal that tests her courage.",
+     "source": "llm"
     },
     {
-     "left": "Shares its directors, John Musker and Ron Clements, and several voice cast members with the previous film.",
-     "left_source": "llm",
-     "right": "An animated family musical where a young hero defies the gods of his world, with Danny DeVito in the cast.",
-     "right_source": "llm"
+     "clue": "Both are animated Disney musicals for families, with young heroes defying rulers to find their place in the world.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both feature Danny DeVito in a cast role and follow a rebellious outsider who challenges an established order.",
+     "source": "llm"
     }
    ]
   },
@@ -168,24 +158,22 @@
     "Q164103",
     "Q108839994"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like The Rescuers, it is an animated fantasy adventure with a young boy and a rare creature.",
-     "left_source": "llm",
-     "right": "Like the next film, it follows a young boy's wondrous rescue-driven journey to a wild, distant place.",
-     "right_source": "llm"
+     "clue": "Both are animated adventures featuring a rescue mission and a bond between a child and a creature.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an animated adventure built around a boy and a rare creature.",
-     "left_source": "llm",
-     "right": "Like the next film, it follows a stubborn, obsessive man whose determination carries him through loss.",
-     "right_source": "llm"
+     "clue": "Both are animated adventures about a young boy and a rare creature on a heartfelt, wild journey.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it centres on a stubborn man whose obsessive drive shapes an unlikely journey.",
-     "left_source": "llm",
-     "right": "Like Oppenheimer, it is a biographical drama about a brilliant mind under government and personal pressure.",
-     "right_source": "llm"
+     "clue": "Both films follow a stubborn, obsessive man whose determination carries him through loss; Christopher Plummer appears in each.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are biographical dramas about brilliant scientists whose work is shaped by secrecy and mounting personal strain.",
+     "source": "llm"
     }
    ]
   },
@@ -199,24 +187,22 @@
     "Q192934",
     "Q202326"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Suicide Squad, it assembles a team of powered outcasts facing a dangerous, out-of-control threat.",
-     "left_source": "llm",
-     "right": "Ian McKellen stars in it, and like the next film it pits a determined hero against a secretive, powerful foe.",
-     "right_source": "llm"
+     "clue": "Both feature a team-based story of outcasts with powers confronting a powerful, out-of-control threat.",
+     "source": "llm"
     },
     {
-     "left": "Ian McKellen stars in the previous film, and like it this one pits a determined hero against a secretive, powerful threat.",
-     "left_source": "llm",
-     "right": "Ron Howard directs it and Tom Hanks stars as symbologist Robert Langdon, with Akiva Goldsman writing, as in the next film.",
-     "right_source": "llm"
+     "clue": "Both star Ian McKellen in a major role, pitting a determined hero against a secretive, powerful threat.",
+     "source": "llm"
     },
     {
-     "left": "Ron Howard directs the previous film with Tom Hanks as symbologist Robert Langdon, and this one returns Tom Hanks to the same role.",
-     "left_source": "llm",
-     "right": "Like The Godfather Part III, it is a crime-driven drama about power, secrets and shadowy conspiracies inside the Vatican.",
-     "right_source": "llm"
+     "clue": "Both are Ron Howard thrillers starring Tom Hanks as symbologist Robert Langdon, written by Akiva Goldsman.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are crime dramas centred on Vatican intrigue, power, and shadowy conspiracies.",
+     "source": "llm"
     }
    ]
   },
@@ -230,24 +216,22 @@
     "Q171861",
     "Q193573"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Aliens, it is a relentless struggle against overwhelming odds, and co-star Paul Reiser also appears in its cast.",
-     "left_source": "llm",
-     "right": "Its driven young hero chases greatness through intense, music-focused drama, sacrificing relationships along the way, much like the next film.",
-     "right_source": "llm-retry"
+     "clue": "Both star Paul Reiser, and both feature a fierce struggle against overwhelming odds under pressure.",
+     "source": "llm"
     },
     {
-     "left": "Shares its director, Damien Chazelle, with the previous film.",
-     "left_source": "fallback",
-     "right": "A romantic comedy drama about aspiring Hollywood performers chasing dreams while their love story unfolds amid changing industry times.",
-     "right_source": "llm"
+     "clue": "Both were written and directed by Damien Chazelle, and both follow driven artists sacrificing relationships for their craft.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a romantic comedy drama about aspiring Hollywood performers chasing dreams and love.",
-     "left_source": "llm",
-     "right": "Moulin Rouge! shares its romance-drama tone, with a bittersweet love story set in show business amid glamour and heartbreak.",
-     "right_source": "llm"
+     "clue": "Both are romantic dramas with comedic touches about aspiring Hollywood performers chasing their dreams.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are romance dramas set in show business, blending glamour, bittersweet passion, and heartbreak.",
+     "source": "llm"
     }
    ]
   },
@@ -261,24 +245,22 @@
     "Q215518",
     "Q105387"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Cinderella, it is a Disney animated fairy tale with a kind heroine, a prince, and musical numbers.",
-     "left_source": "llm",
-     "right": "Like the next film, it centres on a princess under a curse and a romance that breaks the spell.",
-     "right_source": "llm"
+     "clue": "Both are Disney animated fairy tales with fantasy, musical and family appeal, featuring a kind heroine, a prince, and director Clyde Geronimi.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an animated fairy tale about a princess confined by magic and a wicked enchantress.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an animated Disney musical with a plucky heroine and a sly lovable companion.",
-     "right_source": "llm"
+     "clue": "Both are animated fairy tales about a princess under a magical curse, a wicked enchantress, and a romance that breaks the spell.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an animated Disney musical about a plucky heroine on a fairy-tale adventure.",
-     "left_source": "llm",
-     "right": "Shares voice actor Frank Welker with the next film, a fantastical adventure about a magical lamp.",
-     "right_source": "llm"
+     "clue": "Both are animated Disney musicals about a plucky hero, a magical treasure, and a sly lovable companion, voiced by Frank Welker.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both feature a fantastical spectacle driven by a powerful otherworldly force that changes the characters' lives, with Frank Welker in the cast.",
+     "source": "llm"
     }
    ]
   },
@@ -292,24 +274,22 @@
     "Q23006268",
     "Q622769"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Requiem for a Dream, it features Jennifer Connelly in a cast role, though it's a superhero tale of a teen balancing school and crime-fighting.",
-     "left_source": "llm",
-     "right": "Shares superhero and coming-of-age tone with the next film, following a teenage hero balancing school, friendship and crime-fighting.",
-     "right_source": "llm"
+     "clue": "Both feature Jennifer Connelly in a cast role, though one is a bright superhero romp and the other a bleak tale of addiction.",
+     "source": "llm"
     },
     {
-     "left": "Shares its superhero genre and Stan Lee credit with the previous film, following a teen hero balancing school and crime-fighting.",
-     "left_source": "llm",
-     "right": "A superhero thriller where Stan Lee is credited as cast and writer, as with the next film.",
-     "right_source": "llm"
+     "clue": "Both are superhero films following a teenage Peter Parker balancing school, friendship and crime-fighting, with Stan Lee credited on each.",
+     "source": "llm"
     },
     {
-     "left": "A superhero thriller sharing Stan Lee's cast and writer credits with the previous film.",
-     "left_source": "llm",
-     "right": "Like Man of Steel, it is a superhero film about an alien-powered hero facing a threat that tests his moral purpose.",
-     "right_source": "llm"
+     "clue": "Both are superhero films with Stan Lee credited as cast and writer, centred on a hero facing a menacing rival.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are superhero films about a hero whose powers come from an alien origin, facing a threat that tests his moral purpose.",
+     "source": "llm"
     }
    ]
   },
@@ -323,24 +303,22 @@
     "Q842306",
     "Q869741"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like the Dark Knight Rises, it stars Anne Hathaway as a hero dragged into a fight she never sought, but in a lighter animated adventure.",
-     "left_source": "llm",
-     "right": "Its bright, energetic animated fantasy and samba-filled South American setting carry over into the next film's joyful musical adventure.",
-     "right_source": "llm"
+     "clue": "Both star Anne Hathaway, and each follows a hero dragged back into a fight they never wanted.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a family-friendly animated comedy with lively musical numbers and colorful South American settings full of exotic birds.",
-     "left_source": "llm",
-     "right": "Shares writers, directors and cast, including Clarence Nash as Donald, with the next film, a wartime Disney anthology touring Latin America.",
-     "right_source": "llm"
+     "clue": "Both are family-friendly animated comedies with lively musical numbers and colorful South American settings.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a wartime Disney anthology blending live action and animation, with Donald Duck and Jose Carioca on colorful musical travels.",
-     "left_source": "llm",
-     "right": "Like Melody Time, it mixes live action and animation in a string of short musical segments, with several writers and directors in common.",
-     "right_source": "llm"
+     "clue": "Both are wartime Disney anthology films mixing live action and animation, with Donald Duck touring Latin America.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are Disney anthology films blending live action and animation through a string of short musical segments.",
+     "source": "llm"
     }
    ]
   },
@@ -354,24 +332,22 @@
     "Q486609",
     "Q323827"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Toy Story, it pairs fantasy comedy with a buddy bond, written by Pete Docter and Andrew Stanton.",
-     "left_source": "llm",
-     "right": "Shares writer Jonathan Roberts with the next film, a lonely outsider's tale of warmth and friendship.",
-     "right_source": "llm"
+     "clue": "Both are Pixar fantasy comedies about toys or monsters who form an unlikely buddy bond and learn to care for a child.",
+     "source": "llm"
     },
     {
-     "left": "Shares writer Jonathan Roberts with the previous film, a lonely outsider's Disney fantasy of unexpected friendship.",
-     "left_source": "llm",
-     "right": "Shares Frank Welker in the cast with the next film, an animated musical fantasy drama about a young outsider.",
-     "right_source": "llm"
+     "clue": "Both are Disney animated fantasies about a lonely, misunderstood outsider who finds unexpected warmth and friendship.",
+     "source": "llm"
     },
     {
-     "left": "Shares Frank Welker in the cast with the previous film, an animated musical drama about a young outsider seeking their place.",
-     "left_source": "llm",
-     "right": "Set in early twentieth-century Russia, it follows a young woman whose life is shaped by revolution, like Doctor Zhivago.",
-     "right_source": "llm"
+     "clue": "Both are animated musical fantasy dramas from the 1990s, with Frank Welker voicing a role in each.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are sweeping period dramas set against the upheaval of early twentieth-century Russia, following a young woman's life and identity.",
+     "source": "llm"
     }
    ]
   },
@@ -385,24 +361,22 @@
     "Q190643",
     "Q183066"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Doctor Strange, it stars Benedict Cumberbatch, but in a tense wartime survival story.",
-     "left_source": "llm",
-     "right": "Shares Andrew Scott in the cast with the next film, both gripping war dramas behind enemy lines.",
-     "right_source": "llm"
+     "clue": "Both star Benedict Cumberbatch, though he plays very different characters in each film's bold, dramatic world.",
+     "source": "llm"
     },
     {
-     "left": "Shares Andrew Scott in the cast with the previous film, both gripping war dramas behind enemy lines.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a gritty war drama about American infantry squads in brutal combat.",
-     "right_source": "llm"
+     "clue": "Both are tense war dramas following small groups of soldiers on dangerous missions behind enemy lines, with Andrew Scott in the cast.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it follows American infantry squads through brutal combat and moral doubt.",
-     "left_source": "llm",
-     "right": "Like The Hurt Locker, it puts viewers inside infantry units and the psychological toll of war.",
-     "right_source": "llm"
+     "clue": "Both are gritty war dramas following American infantry squads through the brutal chaos of combat and moral doubt.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are gritty war dramas placing viewers inside infantry units in Vietnam or Iraq, examining combat's psychological toll.",
+     "source": "llm"
     }
    ]
   },
@@ -416,24 +390,22 @@
     "Q172271",
     "Q191040"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Alice in Wonderland, it is a Disney animated fantasy musical with a whimsical, dreamlike world.",
-     "left_source": "llm",
-     "right": "A fairy-tale princess story full of magic and songs, sharing its enchanted, sing-along spirit with the next film.",
-     "right_source": "llm"
+     "clue": "Both are Disney animated fantasy musicals with dreamlike, whimsical worlds and songs shaped by the same directors.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a fairy-tale fantasy about a princess, magic and a bond between characters, with musical numbers.",
-     "left_source": "llm",
-     "right": "Shares the theme of icy or magical powers and a bitter rift between sisters or lovers with the next film.",
-     "right_source": "llm"
+     "clue": "Both are fairy-tale fantasies centred on a princess, magic, and a bond between characters, with musical numbers.",
+     "source": "llm"
     },
     {
-     "left": "A fairy-tale fantasy about a royal family, magic and a sisterly rift, much like the previous film.",
-     "left_source": "llm",
-     "right": "Stars Angelina Jolie, like Mr. & Mrs. Smith, in a story about a fierce, vengeful heroine facing betrayal.",
-     "right_source": "llm"
+     "clue": "Both are fantasy films built on royal families, icy or magical powers, and a bitter rift between sisters or lovers.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both star Angelina Jolie as a fierce, vengeful heroine caught up in betrayal, violence, and a strained relationship.",
+     "source": "llm"
     }
    ]
   },
@@ -447,24 +419,22 @@
     "Q13417189",
     "Q2579784"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Unforgiven, it stars Morgan Freeman in a grim drama about a woman pushed into violent transformation.",
-     "left_source": "llm",
-     "right": "Like the next film, it follows a woman whose extraordinary experience reshapes her grasp of time and perception.",
-     "right_source": "llm"
+     "clue": "Both star Morgan Freeman in a major role and share a serious drama sensibility.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it follows a woman whose extraordinary experience reshapes her grasp of time and perception.",
-     "left_source": "llm",
-     "right": "Like the next film, it centres on first contact and a parent's emotional bond amid an uncertain future.",
-     "right_source": "llm"
+     "clue": "Both are science fiction dramas centred on a woman whose extraordinary experience reshapes her understanding of the mind and time.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a cerebral sci-fi drama about first contact with a parent's bond at its core.",
-     "left_source": "llm",
-     "right": "Like Gravity, it is a sci-fi survival drama where astronauts face the dangers of space to get home.",
-     "right_source": "llm"
+     "clue": "Both are cerebral science fiction dramas about first contact and humanity facing an uncertain future, anchored by a parent's bond.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are science fiction survival dramas where astronauts battle the dangers of space and fight to get home.",
+     "source": "llm"
     }
    ]
   },
@@ -478,24 +448,22 @@
     "Q126796",
     "Q179673"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Captain America: Civil War, it stars Martin Freeman and follows heroes on a perilous quest.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a fantasy adventure with a band of unlikely heroes battling dark forces.",
-     "right_source": "llm"
+     "clue": "Both star Martin Freeman, and both follow a band of heroes on a perilous quest through dangerous lands.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a fantasy adventure with a band of unlikely heroes battling dark forces.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an animated fantasy about a young protagonist on a quest through a magical land.",
-     "right_source": "llm"
+     "clue": "Both are fantasy adventures about unlikely heroes battling dark forces, sinister armies and magical creatures.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an animated fantasy about a young protagonist who defies expectations.",
-     "left_source": "llm",
-     "right": "Like Beauty and the Beast, it is a warm animated fairy tale centred on a headstrong heroine and an enchantment.",
-     "right_source": "llm"
+     "clue": "Both are animated fantasy adventures about a young protagonist who defies expectations and quests through a magical land.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are animated fairy-tale romances about a headstrong heroine, an enchantment, and a stubborn character who must change.",
+     "source": "llm"
     }
    ]
   },
@@ -509,24 +477,22 @@
     "Q9321426",
     "Q190910"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like The Godfather, it follows a young outsider drawn into a mafia family's violent criminal world.",
-     "left_source": "llm",
-     "right": "Its gritty gangster rise-and-betrayal story is echoed by the next film's Mafia epic, with De Niro in both.",
-     "right_source": "llm"
+     "clue": "Both are crime dramas centered on Italian American mafia families, following a young man drawn into the family's violent criminal world.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it charts the Mafia's rise and corruption with crime drama and thriller tension.",
-     "left_source": "llm",
-     "right": "Its family-history flashbacks and memory-driven structure lead into the next film's animated quest.",
-     "right_source": "llm"
+     "clue": "Both are gangster epics charting the Mafia's rise and corruption, with Robert De Niro and Frank Sivero appearing in each.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it uses a flashback structure exploring family history and memory across past and present.",
-     "left_source": "llm",
-     "right": "Its lovable misfit on a quest to reunite with loved ones shares an animated family adventure tone with the next film.",
-     "right_source": "llm"
+     "clue": "Both use a flashback structure moving between past and present to explore family history and memory, with Diane Keaton in the cast.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are animated family adventures about a lovable misfit on a quest to reunite with loved ones or reach safety.",
+     "source": "llm"
     }
    ]
   },
@@ -540,24 +506,22 @@
     "Q132863",
     "Q25139"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like The Good Dinosaur, it is an animated family adventure where a young hero journeys through a prehistoric world full of surviving dinosaurs.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an animated comedy about small creatures thrust into a bigger, dangerous world and forced to find courage.",
-     "right_source": "llm"
+     "clue": "Both are animated family adventures set in prehistoric or wild worlds, following an unlikely young hero on a journey far from home.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an animated comedy about small creatures thrust into a bigger, dangerous world and forced to find courage.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an animated family comedy about an anxious hero leaving home on a journey of self-discovery.",
-     "right_source": "llm"
+     "clue": "Both are animated comedies about small creatures who stumble into a bigger, dangerous world and must find courage.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an animated family comedy about an anxious hero leaving home on a journey of self-discovery.",
-     "left_source": "llm",
-     "right": "Like American Beauty, it centers on a father whose ordinary life is upended, with Allison Janney in a supporting role.",
-     "right_source": "llm"
+     "clue": "Both are animated family comedies about an anxious hero leaving home on a journey of self-discovery.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both center on a father whose ordinary life is upended, and Allison Janney appears in a supporting role in each.",
+     "source": "llm"
     }
    ]
   },
@@ -571,24 +535,22 @@
     "Q51668",
     "Q217189"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Alien, it is an action film from director Ridley Scott, centred on a lone protagonist in a hostile world.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a sweeping epic where a nobleman seeks redemption amid vast battles and faith-driven drama.",
-     "right_source": "llm"
+     "clue": "Both are directed by Ridley Scott and feature a lone protagonist battling a hostile, dangerous world.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a sweeping epic where a nobleman seeks redemption amid battles and faith-driven drama.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a sword-and-sandal drama set in first-century Judea, exploring faith and the clash with Rome.",
-     "right_source": "llm"
+     "clue": "Both are sweeping epics of medieval or ancient conflict where a nobleman seeks redemption amid faith and battles.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a sword-and-sandal drama set in first-century Judea, exploring faith and the clash with Rome.",
-     "left_source": "llm",
-     "right": "Like The Seventh Seal, it is a sombre historical drama wrestling with faith, sin and divine judgment.",
-     "right_source": "llm"
+     "clue": "Both are sweeping historical epics set in first-century Judea, touching on Roman rule and sacrifice.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are sombre historical dramas where a man confronts suffering, sin and mortality in a medieval or ancient setting.",
+     "source": "llm"
     }
    ]
   },
@@ -602,24 +564,22 @@
     "Q483941",
     "Q167726"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like The Pianist, it is a war drama about a Jewish protagonist struggling to survive Nazi persecution.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a war drama showing the brutality of Nazi Germany and its collapse.",
-     "right_source": "llm-retry"
+     "clue": "Both are war dramas about Jewish persecution under Nazi rule, following a protagonist struggling to survive occupation.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a war drama about the final grim days of Nazi Germany.",
-     "left_source": "llm-retry",
-     "right": "Shares a star, Alexander Held, with the next film.",
-     "right_source": "fallback"
+     "clue": "Both are war dramas set in the final years of Nazi Germany, depicting the regime's brutality and collapse.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a sombre war drama, sharing actors Alexander Held and Götz Otto with it.",
-     "left_source": "llm-retry",
-     "right": "Shares its director, Steven Spielberg, with Jurassic Park.",
-     "right_source": "llm"
+     "clue": "Both are sombre World War II dramas confronting the Nazi regime, and both feature actors Alexander Held and Götz Otto.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both were directed by Steven Spielberg, a filmmaker known for large-scale spectacle and suspense.",
+     "source": "llm"
     }
    ]
   },
@@ -633,24 +593,22 @@
     "Q40302",
     "Q18002795"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Barbie, it is a comedy about toys discovering the real world and their own identities.",
-     "left_source": "llm",
-     "right": "Shares Estelle Harris, who voices a role in both, with the next film's buddy comedy drama warmth.",
-     "right_source": "llm"
+     "clue": "Both are comedies about toys or playful stories exploring identity, humor, and what it means to be cherished.",
+     "source": "llm"
     },
     {
-     "left": "Shares Estelle Harris with the previous film, a warm animated buddy comedy drama about love and loyalty.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an animated family adventure about a journey far from home.",
-     "right_source": "llm"
+     "clue": "Both are animated family adventures where a character learns about love and loyalty on a journey far from home, with Estelle Harris voicing a role.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an animated family drama about a young animal's bond with an unexpected friend.",
-     "left_source": "llm",
-     "right": "Like The Revenant, it is a drama about survival and loyalty where the wilderness tests companions.",
-     "right_source": "llm"
+     "clue": "Both are animated family dramas about a young animal whose bond with an unexpected friend or foe is tested by hostility.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are dramas about survival and loyalty, where the wilderness tests a bond between companions under nature's pressures.",
+     "source": "llm"
     }
    ]
   },
@@ -664,24 +622,22 @@
     "Q160060",
     "Q207921"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Shares its director, Pierre Coffin, with Despicable Me 2.",
-     "left_source": "fallback",
-     "right": "Like the next film, it has Kyle Balda and Pierre Coffin directing and Steve Carell voicing Gru.",
-     "right_source": "llm"
+     "clue": "Both are comedy family films where a loveable yellow sidekick crew bungles its way through a villain's world.",
+     "source": "llm-retry"
     },
     {
-     "left": "Shares its director, Kyle Balda, with the previous film.",
-     "left_source": "fallback",
-     "right": "Geoffrey Rush appears in it, but the next film is a warm historical drama about overcoming a stammer.",
-     "right_source": "llm"
+     "clue": "Both were directed by Kyle Balda.",
+     "source": "fallback"
     },
     {
-     "left": "Geoffrey Rush appears in it, though in a very different role from the previous film's playful animated caper.",
-     "left_source": "llm",
-     "right": "Like Chariots of Fire, it is a British biographical drama about a real figure overcoming personal obstacles.",
-     "right_source": "llm"
+     "clue": "Both films feature actor Geoffrey Rush, though in very different roles across a playful animated caper and a historical drama.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are British biographical dramas about real historical figures overcoming personal obstacles and public pressure in 20th-century Britain.",
+     "source": "llm"
     }
    ]
   },
@@ -695,24 +651,22 @@
     "Q484048",
     "Q595"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Charlotte's Web 2, it centres on clever farm animals outwitting human farmers with a warm, loyal-friendship tone.",
-     "left_source": "llm",
-     "right": "Like the next film, it stars Owen Wilson and features a restless protagonist escaping into a fantasy world for absurd comedy.",
-     "right_source": "llm"
+     "clue": "Both are animated or live-action family tales where a clever animal protagonist outwits humans and learns about loyal friendship.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it stars Owen Wilson and follows a restless protagonist who escapes into fantasy for comedy.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a whimsical romantic comedy set in Paris with a dreamy, imaginative take on life.",
-     "right_source": "llm"
+     "clue": "Both star Owen Wilson and feature a restless protagonist who escapes into a fantastical, absurd world full of comedy.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a whimsical Paris romantic comedy where a dreamy spin on everyday life drives the story.",
-     "left_source": "llm",
-     "right": "Like The Intouchables, it is a warm French comedy-drama about an unlikely friendship bringing joy to lonely lives.",
-     "right_source": "llm"
+     "clue": "Both are whimsical romantic comedies set in Paris, driven by a dreamy, imaginative take on everyday life.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are warm French comedy-dramas about an unlikely friendship that brings joy into lonely, unconventional lives.",
+     "source": "llm"
     }
    ]
   },
@@ -726,24 +680,22 @@
     "Q213208",
     "Q182153"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like The Silence of the Lambs, it is a crime thriller centred on an undercover investigation and a tense hunt.",
-     "left_source": "llm",
-     "right": "Its action-packed car chases and secret-agent intrigue echo the next film's spy-style excitement.",
-     "right_source": "llm"
+     "clue": "Both films feature Ted Levine in a supporting role, and both are tense crime thrillers built around a manhunt.",
+     "source": "llm"
     },
     {
-     "left": "It shares its action and crime genres with the previous film, built around high-speed street racing and criminal schemes.",
-     "left_source": "llm",
-     "right": "Its international espionage and bold vehicle-driven stunts lead into the final film's drift-racing culture.",
-     "right_source": "llm"
+     "clue": "Both are action films full of high-speed chases, car stunts, and secret-agent style intrigue.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a fast-car action adventure full of spy-style intrigue and chases.",
-     "left_source": "llm",
-     "right": "Its young hotshot driver story mirrors the next film, a 2006 tale of high-stakes racing and rivalries.",
-     "right_source": "llm"
+     "clue": "Both are action films built around fast cars, spy-style intrigue, and high-speed chases.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are 2006 films about young hotshot racers who must learn humility before they can win.",
+     "source": "llm"
     }
    ]
   },
@@ -757,24 +709,22 @@
     "Q116845",
     "Q488655"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like A Fistful of Dollars, it follows a lone drifter who takes on corrupt bandits in a small Mexican village.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a drama that shares screenwriter Walter Bernstein with it.",
-     "right_source": "llm"
+     "clue": "Both are action-packed Westerns featuring a stylish, morally ambiguous hero who takes on corrupt outlaws in a small Mexican village.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a drama co-written by Walter Bernstein, with sharp dialogue and character-driven storytelling.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an offbeat romantic comedy about messy, anxious searches for love.",
-     "right_source": "llm"
+     "clue": "Both are drama films, and both share screenwriter Walter Bernstein, blending character-driven storytelling with sharp dialogue.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a witty romantic comedy full of talky humor and neurotic characters.",
-     "left_source": "llm",
-     "right": "Like Groundhog Day, it is a comedy about a character with personal struggles who finds unexpected growth and hope.",
-     "right_source": "llm"
+     "clue": "Both are romantic comedies mixing sharp, talky humor with the messy, anxious search for love.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are comedies about troubled characters who find unexpected growth and hope, with an offbeat, heartfelt tone.",
+     "source": "llm"
     }
    ]
   },
@@ -788,24 +738,22 @@
     "Q207536",
     "Q151599"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Once Upon a Time in Hollywood, this comedy has a nostalgic streak and Kurt Russell in a memorable supporting role.",
-     "left_source": "llm",
-     "right": "A sprawling space adventure with a playful tone, it shares sci-fi scale and Michelle Yeoh's presence with the next film.",
-     "right_source": "llm"
+     "clue": "Both are comedies with a nostalgic streak, and both feature Kurt Russell in a memorable supporting role.",
+     "source": "llm"
     },
     {
-     "left": "Another sci-fi adventure with sprawling universes, it features Michelle Yeoh, linking back to the previous film's cast.",
-     "left_source": "llm",
-     "right": "A science fiction action film bending reality across many realities, where identities and choices are pushed to their limits.",
-     "right_source": "llm"
+     "clue": "Both are sci-fi adventures with sprawling universes, and both feature Michelle Yeoh in the cast.",
+     "source": "llm"
     },
     {
-     "left": "A science fiction action film bending reality across many realities, where identities and choices are pushed to their limits, like the previous film.",
-     "left_source": "llm",
-     "right": "A science fiction film that shares its genre with Metropolis, exploring a future world of machines and humanity.",
-     "right_source": "llm"
+     "clue": "Both are science fiction action films where reality bends across multiple realities and identities are pushed to their limits.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are science fiction films about dystopian worlds where a hidden underclass powers a machine-driven society.",
+     "source": "llm"
     }
    ]
   },
@@ -819,24 +767,22 @@
     "Q243643",
     "Q18602670"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Lady and the Tramp, it is a Disney animated musical about pampered pets, romance and family mishaps in charming European settings.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a whimsical fantasy adventure with a playful, mischievous tone.",
-     "right_source": "llm"
+     "clue": "Both are Disney animated musicals about pampered pets, romance and mishaps in charming European-style settings.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a whimsical fantasy journey with a playful, mischievous tone built around a lovable cat.",
-     "left_source": "llm",
-     "right": "Like the next film, it features Stephen Fry and Geraldine James in supporting roles amid eccentric characters and danger.",
-     "right_source": "llm"
+     "clue": "Both are whimsical family adventures built around a lovable cat or a fantastical journey with playful tones.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it features Stephen Fry and Geraldine James in eccentric, fantastical or puzzle-driven roles.",
-     "left_source": "llm",
-     "right": "Like Spectre, it is an action-packed adventure where a brilliant hero pursues a shadowy mastermind across Europe.",
-     "right_source": "llm"
+     "clue": "Both feature Stephen Fry and Geraldine James in supporting roles amid eccentric characters and a lurking sense of danger.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are globe-trotting action adventures where a brilliant hero relentlessly pursues a shadowy criminal mastermind across Europe.",
+     "source": "llm"
     }
    ]
   },
@@ -850,24 +796,22 @@
     "Q208696",
     "Q188035"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Gone Girl, it explores a marriage poisoned by secrets, suspicion and a husband's infidelity.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an erotic thriller about a man's sexual obsession pulling him into danger.",
-     "right_source": "llm"
+     "clue": "Both are dark psychological dramas about marriages undone by secrets, suspicion and betrayal.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an erotic thriller where a man's obsession draws him into manipulative women's traps.",
-     "left_source": "llm",
-     "right": "Shares actor Wayne Knight in its cast with the next film.",
-     "right_source": "llm"
+     "clue": "Both are erotic thrillers where a man's sexual obsession draws him into a web of manipulation and danger.",
+     "source": "llm"
     },
     {
-     "left": "Shares actor Wayne Knight in its cast with the previous film.",
-     "left_source": "llm",
-     "right": "Like Apocalypto, it follows a young character shaped by the jungle, where survival and family loyalty drive the story.",
-     "right_source": "llm"
+     "clue": "Both feature actor Wayne Knight in the cast, though their tones and settings are worlds apart.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both follow a young character shaped by the jungle, where survival and family loyalty drive the story.",
+     "source": "llm"
     }
    ]
   },
@@ -881,24 +825,22 @@
     "Q208269",
     "Q18154496"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Ice Age: Continental Drift, it is a comedy adventure with Denis Leary in the cast.",
-     "left_source": "llm",
-     "right": "Like the next film, it is an animated family adventure featuring John Ratzenberger and Richard Kind.",
-     "right_source": "llm"
+     "clue": "Both are animated comedy-adventures about small underdog groups on chaotic journeys, with Denis Leary voicing a character in each.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is an animated family adventure featuring John Ratzenberger and Richard Kind.",
-     "left_source": "llm",
-     "right": "Like the next film, it explores memory and emotion inside the mind on a fantastical journey.",
-     "right_source": "llm"
+     "clue": "Both are animated family adventures about small, overlooked heroes, with John Ratzenberger and Richard Kind in their voice casts.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it explores memory and emotion inside the mind on a fantastical journey.",
-     "left_source": "llm",
-     "right": "Like Spotlight, it stars Mark Ruffalo and follows characters confronting painful truths they'd rather forget.",
-     "right_source": "llm"
+     "clue": "Both explore memory and emotion inside the mind, following a protagonist on a fantastical journey to hold on to what matters.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both star Mark Ruffalo in a central role, following characters who confront memory and painful truths they would rather forget.",
+     "source": "llm"
     }
    ]
   },
@@ -912,24 +854,22 @@
     "Q42759035",
     "Q61117344"
    ],
-   "clues": [
+   "links": [
     {
-     "left": "Like Shrek 2, it is a fantasy comedy about an ordinary man transformed into a wild, slapstick figure.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a superhero story about a masked figure fighting crime in a corrupt city.",
-     "right_source": "llm"
+     "clue": "Both are fantasy comedies about an ordinary character who gets an unexpected transformation and wild slapstick adventures, with Cameron Diaz in both.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a superhero story about a masked figure fighting crime in a corrupt city.",
-     "left_source": "llm",
-     "right": "Like the next film, it is a gritty crime thriller set in chaotic Gotham, driven by an unpredictable criminal.",
-     "right_source": "llm"
+     "clue": "Both are superhero films about a masked figure fighting crime in a corrupt city, one played as slapstick comedy and one as dark thriller.",
+     "source": "llm"
     },
     {
-     "left": "Like the previous film, it is a gritty crime drama set in Gotham centering on a chaotic criminal.",
-     "left_source": "llm",
-     "right": "Like The Batman, it is a bleak Gotham crime drama about a troubled loner pulled into corruption and unrest.",
-     "right_source": "llm"
+     "clue": "Both are gritty crime dramas set in the crime-ridden city of Gotham, centering on a chaotic criminal who pushes the city toward chaos.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are gritty crime dramas set in a corrupt Gotham City, following a troubled loner whose violence pulls him into mob corruption and unrest.",
+     "source": "llm"
     }
    ]
   }
