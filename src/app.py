@@ -70,6 +70,7 @@ def load() -> dict:
         "links.json",
         "plots.json",
         "popularity.json",
+        "franchises.json",
     ):
         digest.update((CATALOGUE_DIR / name).read_bytes())
     plots = json.loads((CATALOGUE_DIR / "plots.json").read_text(encoding="utf-8"))

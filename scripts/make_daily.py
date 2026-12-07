@@ -9,6 +9,7 @@ Each puzzle is a five-film chain within the POOL_SIZE best-known films:
   - chain: the usual search (all its rules: links, guards, fewest fallbacks)
     on the pool-only graph, preferring chains whose links have a shared
     person or a clear theme (a plot link with high plot similarity);
+  - at most one film per series or franchise (src/franchise.py), ends included;
   - no film appears twice within REPEAT_DAYS days.
 Clues: one per link (four per puzzle), saying what the two films on either
 side of it have in common, written by Claude Haiku from the link's AI note
@@ -47,7 +48,7 @@ PAIRS_SAMPLED = 400
 PAIRS_TRIED = 30
 CLEAR_THEME = 0.19  # plot similarity in the top quarter of pool links
 MAX_CLUE_WORDS = 20
-CLUE_VERSION = "clues-v3"
+CLUE_VERSION = "clues-v4"
 
 # Measured on real calls: a link note ~1,800 in + ~75 out tokens, about 1.2
 # calls each with retries; a puzzle's four clues ~1,500 in + ~150 out, about 1.2 calls.
@@ -86,6 +87,8 @@ Rules for every clue:
   part of it.
 - One sentence of at most {MAX_CLUE_WORDS} words.
 - Use only the facts given. Naming shared people is fine.
+- Only say what they share. Never say how they differ or that they have
+  little else in common: if a shared person is the only link, say just that.
 - Plain text, no quotation marks around the clue.
 
 Reply with {{"clues": [...]}}: four strings, one per link in chain order."""
@@ -117,6 +120,8 @@ def pick_chain(graph: dict, allowed: set[str], rng: random.Random) -> list[str] 
     }
     films = sorted(allowed)
     pairs = {tuple(rng.sample(films, 2)) for _ in range(PAIRS_SAMPLED)}
+    keys = graph.get("series_keys", {})
+    pairs = {(a, b) for a, b in pairs if not keys.get(a, set()) & keys.get(b, set())}
     far = sorted(pairs, key=lambda p: vibe(graph, *p))[:PAIRS_TRIED]
     best = None
     for a, b in far:

@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src import wikidata
 from src.explain import trim_words
+from src.franchise import save_franchises
 from src.graph import build_links
 from src.popularity import save_popularity
 from src.vibe import (
@@ -347,6 +348,7 @@ def main() -> None:
         json.dumps(trimmed, ensure_ascii=False, sort_keys=True), encoding="utf-8"
     )
     save_popularity(out_dir)  # log(sitelinks) 0-1, for the chain search
+    save_franchises(out_dir)  # Wikidata media franchises: one film per series
     log.info("Done: %d films in %s", n, out_dir)
     for label, key in [
         ("director", "with_director"),

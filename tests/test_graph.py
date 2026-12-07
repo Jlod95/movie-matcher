@@ -22,6 +22,7 @@ import pytest
 
 from src import graph as graph_module
 from src.config import GENRE_WEIGHT, PLOT_WEIGHT
+from src.franchise import is_not_series, series_keys, title_stems
 from src.graph import (
     build_graph,
     chain_tier,
@@ -349,3 +350,137 @@ def test_popularity_is_log_sitelinks_scaled_0_to_1():
         {"id": "c", "sitelinks": 100},
     ]
     assert popularity_scores(films) == {"a": 0.0, "b": 0.5, "c": 1.0}
+
+
+# --- One film per series or franchise ---
+
+
+def series_graph(monkeypatch, series=None, franchises=None):
+    """The twin world, with A (well known) preferred over its double A2."""
+    monkeypatch.setattr(graph_module, "plot_neighbours", hand_plot_links(TWIN_PLOT))
+    series = series or {}
+    films = [film(f, cast, series.get(f, ())) for f, cast in TWIN_PEOPLE.items()]
+    starring = {f: [f"Person {p}" for p in cast] for f, cast in TWIN_PEOPLE.items()}
+    graph = build_graph(
+        films, starring=starring, vectors=TWIN_VECTORS, franchises=franchises
+    )
+    graph["popularity"] = {"A": 0.9, "A2": 0.2, "B": 0.5, "C": 0.5}
+    return graph
+
+
+def first_film(graph):
+    return find_chains(graph, "S", "E", k=1, popularity_weight=0.2)[0]["films"][1]
+
+
+def test_without_a_shared_series_the_well_known_film_wins(monkeypatch):
+    assert first_film(series_graph(monkeypatch)) == "A"
+
+
+def test_no_two_middle_films_share_a_series(monkeypatch):
+    # A and C aren't neighbours, so the link guard alone wouldn't stop them.
+    graph = series_graph(monkeypatch, series={"A": ["hp"], "C": ["hp"]})
+    assert first_film(graph) == "A2"
+
+
+def test_no_middle_film_shares_a_series_with_an_end(monkeypatch):
+    graph = series_graph(monkeypatch, series={"A": ["hp"], "E": ["hp"]})
+    assert first_film(graph) == "A2"
+
+
+def test_a_shared_franchise_counts_like_a_series(monkeypatch):
+    graph = series_graph(
+        monkeypatch, franchises={"franchises": {"A": ["ww"], "C": ["ww"]}}
+    )
+    assert first_film(graph) == "A2"
+
+
+def test_studio_catalogues_are_not_series(monkeypatch):  # two Pixar films are fine
+    graph = series_graph(
+        monkeypatch, series={"A": ["list of Pixar films"], "C": ["list of Pixar films"]}
+    )
+    assert first_film(graph) == "A"
+
+
+@pytest.mark.parametrize(
+    ("name", "catalogue"),
+    [
+        ("list of Pixar films", True),
+        ("Walt Disney Animation Studios feature film", True),
+        ("BBC's 100 Greatest Films of the 21st Century", True),
+        ("Disney Renaissance", True),
+        ("Marvel Cinematic Universe", True),
+        ("The Infinity Saga", True),
+        ("Marvel Cinematic Universe Phase Three", True),
+        ("Spider-Man in film", True),
+        ("Harry Potter", False),
+        ("Wizarding World", False),
+        ("Kung Fu Panda", False),
+        ("Toy Story", False),
+    ],
+)
+def test_is_not_series(name, catalogue):
+    assert is_not_series(name) is catalogue
+
+
+def test_sequel_titles_clash_but_remakes_do_not():
+    def film_named(film_id, label, year):
+        return {"id": film_id, "label": label, "year": year, "series": []}
+
+    keys = series_keys(
+        [
+            film_named("t1", "Toy Story", 1995),
+            film_named("t3", "Toy Story 3", 2010),
+            film_named("a1", "Alice in Wonderland", 1951),
+            film_named("a2", "Alice in Wonderland", 2010),
+            film_named("c1", "Cinderella", 1950),
+            film_named("c2", "Cinderella II: Dreams Come True", 2001),
+            film_named("c3", "Cinderella", 2015),
+        ]
+    )
+    assert keys["t1"] & keys["t3"]
+    assert not keys.get("a1", set()) & keys.get("a2", set())
+    assert keys["c1"] & keys["c2"]  # the sequel follows the 1950 film...
+    assert not keys.get("c2", set()) & keys.get("c3", set())  # ...not the remake
+
+
+def test_a_wikidata_follows_pair_counts_like_a_series(monkeypatch):
+    graph = series_graph(monkeypatch, franchises={"follows": [["A", "C"]]})
+    assert first_film(graph) == "A2"
+
+
+@pytest.mark.parametrize(
+    ("label", "stem"),
+    [
+        ("Toy Story 3", "toy story"),
+        ("Gladiator II", "gladiator"),
+        ("Hostel: Part II", "hostel"),
+        ("Sherlock Holmes: A Game of Shadows", "sherlock holmes"),
+        ("Terminator 2: Judgment Day", "terminator"),
+        ("The Rescuers", "rescuers"),
+    ],
+)
+def test_title_stems_find_what_a_sequel_follows(label, stem):
+    assert stem in title_stems(label)
+
+
+def test_title_stems_leave_unrelated_titles_apart():
+    assert not title_stems("American Psycho") & title_stems("Psycho")
+    assert not title_stems("Seven Samurai") & title_stems("Seven")
+    assert not title_stems("Apollo 13") & title_stems("Gravity")
+
+
+def test_title_rule_trusts_wikidata_on_reboots():
+    raimi = [{"id": "raimi", "name": "Spider-Man trilogy"}]
+    mcu = [{"id": "mcu-sm", "name": "Spider-Man"}]
+    keys = series_keys(
+        [
+            {"id": "s1", "label": "Spider-Man", "year": 2002, "series": raimi},
+            {
+                "id": "s2",
+                "label": "Spider-Man: Homecoming",
+                "year": 2017,
+                "series": mcu,
+            },
+        ]
+    )
+    assert not keys["s1"] & keys["s2"]

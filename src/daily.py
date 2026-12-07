@@ -43,7 +43,7 @@ def normalise(text: str) -> str:
     return " ".join(re.sub(r"[^0-9a-z]+", " ", plain).split())
 
 
-def _without_article(text: str) -> str:
+def without_article(text: str) -> str:
     for article in ARTICLES:
         if text.startswith(article) and len(text) > len(article) + 3:
             return text[len(article) :]
@@ -58,7 +58,7 @@ def title_forms(title: str) -> set[str]:
     for part in (title, title.split(":")[0]):
         whole = normalise(part)
         if len(whole) >= 2:
-            forms |= {whole, _without_article(whole)}
+            forms |= {whole, without_article(whole)}
     return forms
 
 
@@ -76,7 +76,7 @@ def check_guess(guess: str, answer_id: str, answer_title: str) -> bool:
     if guess == answer_id:
         return True
     guess = re.sub(r"\s*\(\d{4}\)\s*$", "", guess)
-    return _without_article(normalise(guess)) == _without_article(
+    return without_article(normalise(guess)) == without_article(
         normalise(answer_title)
     ) and bool(normalise(guess))
 

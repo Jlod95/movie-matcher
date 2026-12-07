@@ -18,7 +18,10 @@ A pair can be both a plot link and a people link.
 Guards, applied to every link: no two linked films may be sequel-like, i.e.
 in the same film series (Wikidata P179) or with plots more similar than 0.6.
 
-Chains: start -> 3 middle films -> end, all distinct, every step a link.
+Chains: start -> 3 middle films -> end, all distinct, every step a link,
+and at most one film per series or franchise: no middle film may share a
+series or franchise (src/franchise.py) with any other film in the chain,
+ends included.
 A "fallback" is a step that is a people link only. Chains are found by a
 shortest-path search over (film, step) states: moving to the film at step i
 costs how far it is from its ideal point i/4 of the way from start to end
@@ -50,6 +53,7 @@ from src.config import (
     PLOT_WEIGHT,
     POPULARITY_WEIGHT,
 )
+from src.franchise import load_franchises, series_keys
 from src.popularity import load_popularity, popularity_scores
 from src.vibe import genre_overlap, load_snapshot, similarity_matrices
 
@@ -58,6 +62,7 @@ MEANINGFUL_ROLE_WEIGHT = 0.5  # a people link needs someone at least this centra
 IDEAL_POSITIONS = (0.25, 0.5, 0.75)
 SEQUEL_VIBE = 0.6  # consecutive films with plots this similar count as sequels
 VIBE_K = 10
+MAX_EXPANSIONS = 4  # per (film, step) state in the chain search
 MAX_FALLBACKS = 2
 
 ROLE_WEIGHT_CREW = 1.0  # director or writer of either film
@@ -181,9 +186,10 @@ def build_graph(
     starring: dict[str, list[str]] | None = None,
     vectors: dict[str, np.ndarray] | None = None,
     vibe_k: int = VIBE_K,
+    franchises: dict | None = None,
 ) -> dict:
     """Return {"films", "edges", "links", "vectors", "genres", "index",
-    "matrix", "similarity"}.
+    "matrix", "similarity", "popularity", "series_keys"}.
 
     `starring` maps film id -> Wikipedia "Starring" names (for role weights);
     `vectors` maps film id -> mean-centred unit plot vector. Genres come from
@@ -241,6 +247,7 @@ def build_graph(
     return {
         "films": {film["id"]: film for film in films},
         "popularity": popularity_scores(films) if films else {},
+        "series_keys": series_keys(films, franchises),
         "edges": edges,
         "links": links,
         "vectors": vectors,
@@ -308,13 +315,16 @@ def _cheapest_chain(
     Moving to a middle film at step i costs 1 - its closeness to the ideal
     point i/4 of the way along, plus its obscurity cost (POPULARITY_WEIGHT x
     (1 - popularity), per graph["index"] row), plus FALLBACK_PENALTY if the
-    step is a fallback link. Labels carry their path so films can't repeat. A state is
-    expanded at most twice: the only possible repeat is the same film at steps
-    1 and 3, and the second-best way into a step-2 film always starts from a
-    different step-1 film, so two expansions are enough to stay exact.
+    step is a fallback link. Labels carry their path so films can't repeat
+    and no two share a series (`keys`, film id -> series/franchise ids). A
+    state is expanded at most MAX_EXPANSIONS times: the path into it decides
+    which later films clash, so the next-best paths are kept as spares.
     Returns (cost, fallbacks, path) or None.
     """
     links, index = graph["links"], graph["index"]
+    keys = graph.get("series_keys", {})
+    none: frozenset = frozenset()
+    end_keys = keys.get(end_id, none)
     to_end = links[end_id].keys()
     heap = [(0.0, 0, (start_id,))]
     expanded = Counter()
@@ -323,9 +333,10 @@ def _cheapest_chain(
         here, step = path[-1], len(path) - 1
         if step == 4:
             return cost, fallbacks, path
-        if expanded[here, step] == 2:
+        if expanded[here, step] == MAX_EXPANSIONS:
             continue
         expanded[here, step] += 1
+        taken = end_keys.union(*(keys.get(f, none) for f in path))
 
         if step == 3:
             options = (end_id,)
@@ -339,6 +350,7 @@ def _cheapest_chain(
                 or nxt in banned
                 or nxt in path
                 or nxt not in index
+                or not taken.isdisjoint(keys.get(nxt, none))
             ):
                 continue
             fallback = is_fallback(links[here][nxt])
@@ -509,7 +521,7 @@ def load_graph(catalogue: Path) -> dict:
     """Load a catalogue and its precomputed links.json: no similarity matrices.
 
     Returns {"films", "starring", "links", "genres", "index", "matrix",
-    "popularity"}, enough for find_chains. Fails if links.json was built from different data.
+    "popularity", "series_keys"}, enough for find_chains. Fails if links.json was built from different data.
     """
     data = json.loads((catalogue / "films.json").read_text(encoding="utf-8"))
     stored = json.loads((catalogue / "links.json").read_text(encoding="utf-8"))
@@ -541,4 +553,5 @@ def load_graph(catalogue: Path) -> dict:
         "index": {film_id: row for row, film_id in enumerate(snapshot["ids"])},
         "matrix": snapshot["vectors"],
         "popularity": load_popularity(catalogue),
+        "series_keys": series_keys(films, load_franchises(catalogue)),
     }
