@@ -116,8 +116,16 @@ function filmLabel(film) {
   return film.year ? `${film.title} (${film.year})` : film.title;
 }
 
-// Progress is kept in this browser only, one entry per puzzle number.
-function storageKey() { return `daily-${puzzle.number}`; }
+// Progress is kept in this browser only, one entry per puzzle. The key
+// includes a fingerprint of the puzzle's ends and clues, so if a puzzle is
+// ever rebuilt, old answers aren't shown against new films.
+function fingerprint() {
+  const text = JSON.stringify([puzzle.start.id, puzzle.end.id, puzzle.links]);
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = (hash * 33 + text.charCodeAt(i)) >>> 0;
+  return hash.toString(36);
+}
+function storageKey() { return `daily-${puzzle.number}-${fingerprint()}`; }
 
 function loadProgress() {
   try {
