@@ -22,7 +22,9 @@ Chains: start -> 3 middle films -> end, all distinct, every step a link.
 A "fallback" is a step that is a people link only. Chains are found by a
 shortest-path search over (film, step) states: moving to the film at step i
 costs how far it is from its ideal point i/4 of the way from start to end
-(plot and genre, same weights), plus FALLBACK_PENALTY per fallback link. The
+(plot and genre, same weights), plus POPULARITY_WEIGHT x (1 - popularity) so
+well-known films are favoured (src/popularity.py; ends are never penalised),
+plus FALLBACK_PENALTY per fallback link. The
 penalty outweighs any distance, so chains with 0 fallbacks are preferred;
 only if none exist are chains with 1 allowed, then 2 (MAX_FALLBACKS). The top
 3 share no middle film.
@@ -42,7 +44,13 @@ from pathlib import Path
 
 import numpy as np
 
-from src.config import FALLBACK_PENALTY, GENRE_WEIGHT, PLOT_WEIGHT
+from src.config import (
+    FALLBACK_PENALTY,
+    GENRE_WEIGHT,
+    PLOT_WEIGHT,
+    POPULARITY_WEIGHT,
+)
+from src.popularity import load_popularity, popularity_scores
 from src.vibe import genre_overlap, load_snapshot, similarity_matrices
 
 ROLES = {"directors": "director", "writers": "writer", "cast": "cast"}
@@ -232,6 +240,7 @@ def build_graph(
             }
     return {
         "films": {film["id"]: film for film in films},
+        "popularity": popularity_scores(films) if films else {},
         "edges": edges,
         "links": links,
         "vectors": vectors,
@@ -292,12 +301,14 @@ def _cheapest_chain(
     closeness: np.ndarray,
     banned: set[str],
     max_fallbacks: int,
+    obscurity: np.ndarray,
 ) -> tuple[float, int, tuple[str, ...]] | None:
     """Shortest path over (film, step) states, Dijkstra-style.
 
     Moving to a middle film at step i costs 1 - its closeness to the ideal
-    point i/4 of the way along, plus FALLBACK_PENALTY if the step is a
-    fallback link. Labels carry their path so films can't repeat. A state is
+    point i/4 of the way along, plus its obscurity cost (POPULARITY_WEIGHT x
+    (1 - popularity), per graph["index"] row), plus FALLBACK_PENALTY if the
+    step is a fallback link. Labels carry their path so films can't repeat. A state is
     expanded at most twice: the only possible repeat is the same film at steps
     1 and 3, and the second-best way into a step-2 film always starts from a
     different step-1 film, so two expansions are enough to stay exact.
@@ -333,11 +344,15 @@ def _cheapest_chain(
             fallback = is_fallback(links[here][nxt])
             if fallbacks + fallback > max_fallbacks:
                 continue
-            distance = 0.0 if step == 3 else 1.0 - closeness[step, index[nxt]]
+            if step == 3:  # the end film: never penalised
+                distance = 0.0
+            else:
+                row = index[nxt]
+                distance = max(1.0 - closeness[step, row], 0.0) + obscurity[row]
             heapq.heappush(
                 heap,
                 (
-                    cost + max(distance, 0.0) + FALLBACK_PENALTY * fallback,
+                    cost + distance + FALLBACK_PENALTY * fallback,
                     fallbacks + fallback,
                     (*path, nxt),
                 ),
@@ -351,8 +366,12 @@ def find_chains(
     end_id: str,
     k: int = 3,
     max_fallbacks: int = MAX_FALLBACKS,
+    popularity_weight: float = POPULARITY_WEIGHT,
 ) -> list[dict]:
     """Up to `k` chains from the lowest fallback tier that has any.
+
+    popularity_weight: cost per middle film of POPULARITY_WEIGHT x
+    (1 - popularity); films without a score count as popularity 0.
 
     The cheapest chain first, then the cheapest that shares no middle film
     with any already picked (its middle films are banned and the search
@@ -368,11 +387,15 @@ def find_chains(
         if film_id not in index:
             raise ValueError(f"No plot vector for film {film_id!r}")
     closeness = _closeness_to_ideal(graph, start_id, end_id)
+    popularity = graph.get("popularity", {})
+    obscurity = popularity_weight * (
+        1.0 - np.array([popularity.get(film_id, 0.0) for film_id in index])
+    )
 
     picked, banned = [], set()
     while len(picked) < k:
         found = _cheapest_chain(
-            graph, start_id, end_id, closeness, banned, max_fallbacks
+            graph, start_id, end_id, closeness, banned, max_fallbacks, obscurity
         )
         if found is None or (picked and found[1] != picked[0][1]):
             break
@@ -485,8 +508,8 @@ def build_links(catalogue: Path) -> dict:
 def load_graph(catalogue: Path) -> dict:
     """Load a catalogue and its precomputed links.json: no similarity matrices.
 
-    Returns {"films", "starring", "links", "genres", "index", "matrix"}, enough
-    for find_chains. Fails if links.json was built from different data.
+    Returns {"films", "starring", "links", "genres", "index", "matrix",
+    "popularity"}, enough for find_chains. Fails if links.json was built from different data.
     """
     data = json.loads((catalogue / "films.json").read_text(encoding="utf-8"))
     stored = json.loads((catalogue / "links.json").read_text(encoding="utf-8"))
@@ -517,4 +540,5 @@ def load_graph(catalogue: Path) -> dict:
         "genres": {f["id"]: {g["id"] for g in f.get("genres", [])} for f in films},
         "index": {film_id: row for row, film_id in enumerate(snapshot["ids"])},
         "matrix": snapshot["vectors"],
+        "popularity": load_popularity(catalogue),
     }

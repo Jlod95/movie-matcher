@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import wikidata
 from src.explain import trim_words
 from src.graph import build_links
+from src.popularity import save_popularity
 from src.vibe import (
     chunk_words,
     fastembed_embedder,
@@ -345,6 +346,7 @@ def main() -> None:
     (out_dir / "plots.json").write_text(
         json.dumps(trimmed, ensure_ascii=False, sort_keys=True), encoding="utf-8"
     )
+    save_popularity(out_dir)  # log(sitelinks) 0-1, for the chain search
     log.info("Done: %d films in %s", n, out_dir)
     for label, key in [
         ("director", "with_director"),

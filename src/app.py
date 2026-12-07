@@ -64,7 +64,13 @@ def fold(text: str) -> str:
 def load() -> dict:
     graph = load_graph(CATALOGUE_DIR)
     digest = hashlib.sha256()
-    for name in ("films.json", "vibe.npz", "links.json", "plots.json"):
+    for name in (
+        "films.json",
+        "vibe.npz",
+        "links.json",
+        "plots.json",
+        "popularity.json",
+    ):
         digest.update((CATALOGUE_DIR / name).read_bytes())
     plots = json.loads((CATALOGUE_DIR / "plots.json").read_text(encoding="utf-8"))
     # No API key: cached notes only, nothing new is generated.

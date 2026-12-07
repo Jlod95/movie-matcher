@@ -43,7 +43,7 @@ FIELDS = [
 # The weights the chains were scored with, readable in the export.
 SCORING_VERSION = (
     f"plot={config.PLOT_WEIGHT};genre={config.GENRE_WEIGHT};"
-    f"fallback={config.FALLBACK_PENALTY}"
+    f"fallback={config.FALLBACK_PENALTY};popularity={config.POPULARITY_WEIGHT}"
 )
 
 

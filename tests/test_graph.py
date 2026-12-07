@@ -30,6 +30,7 @@ from src.graph import (
     plot_neighbours,
     role_weight,
 )
+from src.popularity import popularity_scores
 from src.vibe import similarity_matrices
 
 
@@ -297,3 +298,54 @@ def test_three_chains_share_no_middle_film(monkeypatch):
     assert not middles[1] & middles[2]
     assert chains[0]["films"] == find_chains(graph, "S", "E", k=1)[0]["films"]
     assert chains[0]["films"] == ["S", "A1", "B1", "C1", "E"]
+
+
+# --- Popularity: well-known middle films are favoured ---
+
+TWIN_VECTORS = {**VECTORS, "A2": VECTORS["A"]}  # A2 is A's double: same vibe
+TWIN_PEOPLE = {**PEOPLE, "A2": []}
+TWIN_PLOT = [*ALL_PLOT, ("S", "A2"), ("A2", "B")]
+
+
+def twin_graph(monkeypatch, popularity):
+    graph = make_graph(monkeypatch, TWIN_PLOT, people=TWIN_PEOPLE, vectors=TWIN_VECTORS)
+    graph["popularity"] = popularity
+    return graph
+
+
+@pytest.mark.parametrize(("a", "a2", "winner"), [(0.2, 0.9, "A2"), (0.9, 0.2, "A")])
+def test_with_equal_vibe_the_more_popular_film_wins(monkeypatch, a, a2, winner):
+    graph = twin_graph(monkeypatch, {"A": a, "A2": a2, "B": 0.5, "C": 0.5})
+    chain = find_chains(graph, "S", "E", k=1, popularity_weight=0.2)[0]
+    assert chain["films"][1] == winner
+
+
+def test_obscure_film_still_wins_when_it_is_the_only_route(monkeypatch):
+    graph = make_graph(monkeypatch, ALL_PLOT)
+    graph["popularity"] = {"A": 0.0, "B": 0.0, "C": 0.0, "X": 1.0, "Y": 1.0, "Z": 1.0}
+    chain = find_chains(graph, "S", "E", k=1, popularity_weight=0.5)[0]
+    assert chain["films"] == PLOT_ROUTE  # the famous X-Y-Z route needs 4 fallbacks
+
+
+def test_endpoints_are_never_penalised(monkeypatch):
+    graph = make_graph(monkeypatch, ALL_PLOT)
+    closeness = graph_module._closeness_to_ideal(graph, "S", "E")
+    obscurity = np.zeros(len(graph["index"]))
+
+    def cost(ends_obscurity):
+        o = obscurity.copy()
+        for end in ("S", "E"):
+            o[graph["index"][end]] = ends_obscurity
+        found = graph_module._cheapest_chain(graph, "S", "E", closeness, set(), 2, o)
+        return found[0]
+
+    assert cost(0.0) == cost(5.0)
+
+
+def test_popularity_is_log_sitelinks_scaled_0_to_1():
+    films = [
+        {"id": "a", "sitelinks": 1},
+        {"id": "b", "sitelinks": 10},
+        {"id": "c", "sitelinks": 100},
+    ]
+    assert popularity_scores(films) == {"a": 0.0, "b": 0.5, "c": 1.0}
