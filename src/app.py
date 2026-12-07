@@ -7,19 +7,23 @@ Run from the project root:  .venv\\Scripts\\uvicorn src.app:app --port 8000
 """
 
 import hashlib
+import itertools
 import json
 import logging
 import os
 import re
 import unicodedata
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from src.explain import Explainer, anthropic_llm, default_cache
 from src.graph import find_chains, load_graph
+from src.preferences import SIDES, Preferences, default_store
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 try:  # local runs only: python-dotenv isn't installed in the container
@@ -31,8 +35,10 @@ else:
 CATALOGUE_DIR = PROJECT_ROOT / "data" / "derived" / "catalogue_5000"
 STATIC_DIR = PROJECT_ROOT / "static"
 LOCAL_EXPLAIN_CACHE = PROJECT_ROOT / "data" / "raw" / "explanations.json"
+LOCAL_PREFERENCES = PROJECT_ROOT / "data" / "raw" / "preferences.jsonl"
 FILM_ID = re.compile(r"Q[1-9]\d*")
 MAX_MATCHES = 10
+CHAINS_SHOWN = 2  # side by side, for people to pick the better one
 
 state: dict = {}
 
@@ -55,6 +61,7 @@ def load() -> dict:
         "graph": graph,
         "plots": plots,
         "explainer": Explainer(default_cache(LOCAL_EXPLAIN_CACHE), llm),
+        "preferences": Preferences(default_store(LOCAL_PREFERENCES)),
         "starring": graph["starring"],
         "folded": {fid: fold(f["label"]) for fid, f in graph["films"].items()},
         "hash": digest.hexdigest()[:12],
@@ -147,7 +154,7 @@ def chain(a: str, b: str) -> dict:
     if a == b:
         raise HTTPException(400, "a and b must be different films")
     try:
-        chains = find_chains(state["graph"], a, b, k=3)
+        chains = find_chains(state["graph"], a, b, k=CHAINS_SHOWN)
     except ValueError as error:  # e.g. a film with no plot vector
         raise HTTPException(404, str(error)) from error
     links = state["graph"]["links"]
@@ -181,7 +188,7 @@ def client_ip(request: Request) -> str:
 
 @app.get("/explain")
 def explain(a: str, b: str, request: Request) -> dict:
-    """A one-sentence AI note on why films a and b are linked, or null."""
+    """A short AI note on why films a and b go together, or null."""
     check_id("a", a)
     check_id("b", b)
     if a == b:
@@ -204,6 +211,61 @@ def explain(a: str, b: str, request: Request) -> dict:
         film(a), film(b), link_evidence(a, b, link), client_ip(request)
     )
     return {"note": note, "cached": cached}
+
+
+def check_pick(body) -> str | None:
+    """Why a /prefer body is invalid, or None if it's fine."""
+    if not isinstance(body, dict):
+        return "body must be a JSON object"
+    expected = {"chain_a", "chain_b", "shown_left", "chosen", "visitor_id"}
+    if set(body) != expected:
+        return f"body must have exactly these keys: {', '.join(sorted(expected))}"
+    films, links = state["graph"]["films"], state["graph"]["links"]
+    for name in ("chain_a", "chain_b"):
+        chain = body[name]
+        if not (isinstance(chain, list) and len(chain) == 5):
+            return f"{name} must be a list of 5 film IDs"
+        if not all(isinstance(f, str) and f in films for f in chain):
+            return f"{name} has an unknown film ID"
+        if not all(y in links.get(x, {}) for x, y in itertools.pairwise(chain)):
+            return f"{name} is not a chain of linked films"
+    a, b = body["chain_a"], body["chain_b"]
+    if a == b or (a[0], a[-1]) != (b[0], b[-1]):
+        return "chain_a and chain_b must be different chains between the same films"
+    for name in ("shown_left", "chosen"):
+        if body[name] not in SIDES:
+            return f'{name} must be "a" or "b"'
+    try:
+        visitor = uuid.UUID(body["visitor_id"])
+    except (TypeError, ValueError, AttributeError):
+        return "visitor_id must be a UUID"
+    if str(visitor) != body["visitor_id"].lower():
+        return "visitor_id must be a UUID"
+    return None
+
+
+@app.post("/prefer")
+async def prefer(request: Request) -> dict:
+    """Record which of two chains a visitor preferred. Over a daily cap the
+    pick is accepted but not stored, so the reply is the same either way."""
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(400, "body must be JSON") from None
+    problem = check_pick(body)
+    if problem:
+        raise HTTPException(400, problem)
+    await run_in_threadpool(
+        state["preferences"].record,
+        body["chain_a"],
+        body["chain_b"],
+        body["shown_left"],
+        body["chosen"],
+        body["visitor_id"].lower(),
+        state["hash"],
+        os.getenv("GIT_COMMIT", "dev"),
+    )
+    return {"ok": True}
 
 
 # Last, so the API routes above take priority over static files.

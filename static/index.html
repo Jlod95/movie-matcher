@@ -20,7 +20,7 @@
     margin: 0; background: var(--bg); color: var(--text);
     font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   }
-  main, footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  main, footer { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
   h1 { font-size: 1.8rem; margin: 32px 0 4px; }
   .lede { color: var(--muted); margin: 0 0 24px; }
   form { display: grid; gap: 12px; grid-template-columns: 1fr 1fr auto; align-items: end; }
@@ -48,12 +48,17 @@
   button:disabled { opacity: .5; cursor: default; }
   #status { min-height: 1.5em; margin: 16px 0; color: var(--muted); }
   #status.error { color: var(--accent); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 16px; margin-bottom: 16px;
+    padding: 16px; display: flex; flex-direction: column;
   }
-  .card h2 { font-size: 1rem; margin: 0 0 12px; display: flex; justify-content: space-between; gap: 8px; }
-  .card h2 .score { color: var(--muted); font-weight: 400; }
+  .card h2 { font-size: 1rem; margin: 0 0 12px; }
+  .card ol.chain { flex: 1; }
+  .card .pick { margin-top: 16px; width: 100%; }
+  .card.chosen { border-color: var(--accent); }
+  #thanks { margin: 16px 0 32px; min-height: 1.5em; text-align: center; color: var(--muted); }
   ol.chain { list-style: none; margin: 0; padding: 0; }
   .film a { color: var(--text); font-weight: 600; text-decoration: none; }
   .film a:hover { text-decoration: underline; }
@@ -78,7 +83,7 @@
 <body>
 <main>
   <h1>Movie Matcher</h1>
-  <p class="lede">Pick two films. Get three different five-film paths between them.</p>
+  <p class="lede">Pick two films. Get two different five-film paths between them, then pick the better one.</p>
 
   <form id="form" autocomplete="off">
     <div class="picker">
@@ -98,6 +103,7 @@
 
   <p id="status" role="status"></p>
   <section id="results"></section>
+  <p id="thanks" role="status"></p>
 </main>
 
 <footer>
@@ -255,12 +261,73 @@ async function addNote(line, a, b) {
   line.replaceChildren(el("b", "", "AI note: "), el("span", "", note));
 }
 
+// A random ID for this browser, so picks from one visitor can be capped and
+// grouped. Nothing personal: it's made up here and only ever sent with picks.
+function visitorId() {
+  try {
+    let id = localStorage.getItem("visitor_id");
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("visitor_id", id);
+    }
+    return id;
+  } catch {
+    visitorId.fallback ??= crypto.randomUUID();  // storage blocked: this page only
+    return visitorId.fallback;
+  }
+}
+
+const thanks = document.getElementById("thanks");
+const picked = new Set();  // "<a>_<b>" pairs already voted on in this page
+
+// Chains a and b (best and runner-up) in random left/right order, each with
+// a button; the pick records which was shown on the left and which was chosen.
+function renderPair(chainA, chainB, pairKey) {
+  const shownLeft = Math.random() < 0.5 ? "a" : "b";
+  const order = shownLeft === "a" ? [["a", chainA], ["b", chainB]] : [["b", chainB], ["a", chainA]];
+  const pair = el("div", "pair");
+  const buttons = [];
+  order.forEach(([side, chain], i) => {
+    const card = renderChain(chain, i + 1);
+    const button = el("button", "pick", "This one's better");
+    button.type = "button";
+    button.disabled = picked.has(pairKey);
+    button.addEventListener("click", () => sendPick(side, card));
+    buttons.push(button);
+    card.append(button);
+    pair.append(card);
+  });
+  thanks.textContent = picked.has(pairKey) ? "Thanks! Your pick helps train the matcher." : "";
+
+  async function sendPick(chosen, card) {
+    buttons.forEach((b) => { b.disabled = true; });
+    try {
+      const response = await fetch("/prefer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chain_a: chainA.films.map((f) => f.id),
+          chain_b: chainB.films.map((f) => f.id),
+          shown_left: shownLeft,
+          chosen,
+          visitor_id: visitorId(),
+        }),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      picked.add(pairKey);
+      card.classList.add("chosen");
+      thanks.textContent = "Thanks! Your pick helps train the matcher.";
+    } catch {
+      buttons.forEach((b) => { b.disabled = false; });
+      thanks.textContent = "Couldn't save your pick. Please try again.";
+    }
+  }
+  return pair;
+}
+
 function renderChain(chain, number) {
   const card = el("article", "card");
-  const heading = el("h2");
-  heading.append(el("span", "", `Chain ${number}`),
-                 el("span", "score", `vibe ${chain.vibe.toFixed(2)}`));
-  card.append(heading);
+  card.append(el("h2", "", `Option ${number}`));
 
   const list = el("ol", "chain");
   chain.films.forEach((film, i) => {
@@ -294,6 +361,7 @@ document.getElementById("form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!chosen.a || !chosen.b) return;
   results.replaceChildren();
+  thanks.textContent = "";
   goButton.disabled = true;
   setStatus("Finding chains…");
   try {
@@ -310,7 +378,11 @@ document.getElementById("form").addEventListener("submit", async (event) => {
       return;
     }
     setStatus(`${filmLabel(body.a)} → ${filmLabel(body.b)}`);
-    body.chains.forEach((chain, i) => results.append(renderChain(chain, i + 1)));
+    if (body.chains.length === 1) {
+      results.append(renderChain(body.chains[0], 1));  // nothing to compare
+    } else {
+      results.append(renderPair(body.chains[0], body.chains[1], `${body.a.id}_${body.b.id}`));
+    }
   } catch {
     setStatus("Couldn't reach the server.", true);
   } finally {

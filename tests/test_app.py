@@ -48,7 +48,7 @@ def test_chain_happy_path(client):
     body = response.json()
 
     assert body["a"]["title"] == "Toy Story" and body["b"]["title"] == "The Godfather"
-    assert len(body["chains"]) == 3
+    assert len(body["chains"]) == 2
     middles = []
     for chain in body["chains"]:
         films = chain["films"]
@@ -62,9 +62,7 @@ def test_chain_happy_path(client):
             assert link["plot_match"] is not None or link["shared_people"]
             assert 0 <= link["genre_overlap"] <= 1
         middles.append({f["id"] for f in films[1:4]})
-    assert not (
-        middles[0] & middles[1] or middles[0] & middles[2] or middles[1] & middles[2]
-    )
+    assert not middles[0] & middles[1]
 
 
 def test_unknown_id_is_404(client):

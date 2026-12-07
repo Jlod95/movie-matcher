@@ -31,6 +31,7 @@ param budgetStartDate string = utcNow('yyyy-MM-01')
 
 var name = 'movie-matcher'
 var explainTable = 'explanations'
+var preferencesTable = 'preferences'
 // Built-in role: read and write table entities (no account keys involved).
 var tableDataContributor = '0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3'
 var apiKeySecret = empty(anthropicApiKey)
@@ -90,6 +91,12 @@ resource table 'Microsoft.Storage/storageAccounts/tableServices/tables@2023-05-0
   name: explainTable
 }
 
+// Which of two chains visitors preferred: training data for the weights.
+resource prefsTable 'Microsoft.Storage/storageAccounts/tableServices/tables@2023-05-01' = {
+  parent: tableService
+  name: preferencesTable
+}
+
 resource app 'Microsoft.App/containerApps@2024-03-01' = {
   name: name
   location: location
@@ -120,6 +127,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
               { name: 'GIT_COMMIT', value: imageTag }
               { name: 'EXPLAIN_TABLE_ENDPOINT', value: storage.properties.primaryEndpoints.table }
               { name: 'EXPLAIN_TABLE_NAME', value: explainTable }
+              { name: 'PREFERENCES_TABLE_NAME', value: preferencesTable }
             ],
             apiKeyEnv
           )

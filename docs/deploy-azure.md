@@ -8,7 +8,7 @@ in [`infra/main.bicep`](../infra/main.bicep):
 | Log Analytics workspace | `log-movie-matcher` | 30-day retention |
 | Container Apps environment | `cae-movie-matcher` | Consumption only |
 | Container App | `movie-matcher` | public GHCR image, HTTPS, 0.5 vCPU / 1 GiB, 0–1 replicas, system-assigned managed identity |
-| Storage account | `stmm<unique id>` | Standard LRS, table `explanations` caches AI notes; account keys disabled |
+| Storage account | `stmm<unique id>` | Standard LRS; table `explanations` caches AI notes, table `preferences` holds visitors' chain picks; account keys disabled |
 | Role assignment | on the storage account | lets the app's managed identity read and write table entities |
 | Budget | `budget-movie-matcher` | 25/month in the billing currency; emails at 50/80/100% |
 
@@ -188,7 +188,30 @@ Revisions and their state:
 az containerapp revision list -n movie-matcher -g rg-movie-matcher -o table
 ```
 
-## 7. Delete everything
+## 7. Export chain picks
+
+Picks are in the `preferences` table. Account keys are off, so reading them
+needs your own sign-in to have a data role on the storage account. One-off,
+free:
+
+```powershell
+$st = az storage account list -g rg-movie-matcher --query "[0].name" -o tsv
+```
+
+```powershell
+az role assignment create --role "Storage Table Data Reader" --assignee (az ad signed-in-user show --query id -o tsv) --scope (az storage account show -n $st -g rg-movie-matcher --query id -o tsv)
+```
+
+Then (the role can take a few minutes to apply):
+
+```powershell
+.venv\Scripts\python scripts/export_preferences.py --azure "https://$st.table.core.windows.net/"
+```
+
+It writes `data/raw/preferences.csv`. Without `--azure` it exports local
+picks from `data/raw/preferences.jsonl` instead.
+
+## 8. Delete everything
 
 Removes the app, environment, logs and budget:
 
