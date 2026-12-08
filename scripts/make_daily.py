@@ -7,8 +7,10 @@
 Each puzzle is a five-film chain within the POOL_SIZE best-known films:
   - ends: of 400 random pairs, the 30 least alike in vibe are tried;
   - chain: the usual search (all its rules: links, guards, fewest fallbacks)
-    on the pool-only graph, preferring chains whose links have a shared
-    person or a clear theme (a plot link with high plot similarity);
+    on the pool-only graph, using only links a fair clue can be written for
+    (a plot match, or a shared person at least FAMOUS_SITELINKS well known),
+    preferring chains whose links have a well-known shared person or a
+    clear theme (a plot link with high plot similarity);
   - at most one film per series or franchise (src/franchise.py), ends included;
   - no film appears twice within REPEAT_DAYS days.
 Puzzles dated before --start (default: today) are kept as they are; the new
@@ -33,6 +35,7 @@ import re
 import sys
 from collections import deque
 from datetime import date, timedelta
+from functools import cache
 from itertools import pairwise
 from pathlib import Path
 
@@ -49,16 +52,22 @@ from src.vibe import genre_overlap
 CATALOGUE = PROJECT_ROOT / "data" / "derived" / "catalogue_5000"
 OUT = PROJECT_ROOT / "data" / "derived" / "daily" / "puzzles.json"
 NOTES_CACHE = PROJECT_ROOT / "data" / "raw" / "explanations.json"
+PEOPLE_SITELINKS = OUT.parent / "people_sitelinks.json"  # build_people_fame.py
+# Clues only name people at least this well known (Wikidata sitelinks):
+# Christopher Lloyd 64 and Steve Buscemi 74 are in; Frank Welker 50 and
+# Jim Cummings 45 aren't.
+FAMOUS_SITELINKS = 60
 REPEAT_DAYS = 30
 # Easier puzzles first, so new players get the idea: (up to puzzle number,
 # pool size). Puzzles after the last step use daily.POOL_SIZE.
 POOL_RAMP = ((8, 150), (15, 300))
+POOL_STEP = 50  # a day with no chain in its pool tries 50 more films
 CHAINS_TRIED = 5  # per day, until one gets four good clues
 PAIRS_SAMPLED = 400
 PAIRS_TRIED = 30
 CLEAR_THEME = 0.19  # plot similarity in the top quarter of pool links
 MAX_CLUE_WORDS = 20
-CLUE_VERSION = "clues-v5"
+CLUE_VERSION = "clues-v6"
 
 # Measured on real calls: a link note ~1,800 in + ~75 out tokens, about 1.2
 # calls each with retries; a puzzle's four clues ~1,500 in + ~150 out, about 1.2 calls.
@@ -100,7 +109,8 @@ Rules for every clue:
 - Don't name either film. Never write the title of any hidden film, not even
   part of it.
 - One sentence of at most {MAX_CLUE_WORDS} words.
-- Use only the facts given. Naming shared people is fine.
+- Use only the facts given. Only name people listed in shared_people (they
+  are well known); never name anyone else, even if the note does.
 - Only say what they share. Never say how they differ or that they have
   little else in common: if a shared person is the only link, say just that.
 - Plain text, no quotation marks around the clue.
@@ -114,13 +124,50 @@ def vibe(graph: dict, a: str, b: str) -> float:
     return PLOT_WEIGHT * plot + GENRE_WEIGHT * genre_overlap(genres[a], genres[b])
 
 
-def clarity(chain: dict) -> int:
-    """Links with a shared person, plus plot links with a clear shared theme."""
-    return sum(
-        (link["people"] is not None)
-        + (link["match"] is not None and (link["plot_similarity"] or 0) >= CLEAR_THEME)
-        for link in chain["links"]
+@cache
+def people_sitelinks() -> dict[str, int]:
+    return json.loads(PEOPLE_SITELINKS.read_text(encoding="utf-8"))
+
+
+def is_famous(graph: dict, a: str, b: str, name: str) -> bool:
+    """Is this person, shared by films a and b, well known enough to name?"""
+    sitelinks = people_sitelinks()
+    return any(
+        sitelinks.get(p["id"], 0) >= FAMOUS_SITELINKS
+        for f in (a, b)
+        for role in ("cast", "directors", "writers")
+        for p in graph["films"][f].get(role, [])
+        if p["name"] == name
     )
+
+
+def evidence(graph: dict, a: str, b: str) -> dict:
+    """link_evidence, plus "unknown_people": shared people not well known
+    enough to name, who are dropped from "shared_people"."""
+    ev = link_evidence(graph, a, b)
+    people = ev["shared_people"]
+    ev["shared_people"] = [p for p in people if is_famous(graph, a, b, p["name"])]
+    ev["unknown_people"] = [p["name"] for p in people if p not in ev["shared_people"]]
+    return ev
+
+
+def clueable(graph: dict, a: str, b: str, link: dict) -> bool:
+    """Can a player be given a fair clue for this link? It needs a plot
+    match or a well-known shared person: a link that's only an obscure
+    supporting actor can't be clued."""
+    return link["match"] is not None or bool(evidence(graph, a, b)["shared_people"])
+
+
+def clarity(graph: dict, chain: dict) -> int:
+    """Links with a well-known shared person, plus plot links with a clear
+    shared theme: the links that make for obvious clues."""
+    score = 0
+    for (a, b), link in zip(pairwise(chain["films"]), chain["links"]):
+        score += bool(evidence(graph, a, b)["shared_people"])
+        score += (
+            link["match"] is not None and (link["plot_similarity"] or 0) >= CLEAR_THEME
+        )
+    return score
 
 
 def pool_size(number: int) -> int:
@@ -133,7 +180,11 @@ def pick_chains(graph: dict, allowed: set[str], rng: random.Random) -> list[list
     sub = {
         **graph,
         "links": {
-            a: {b: l for b, l in graph["links"][a].items() if b in allowed}
+            a: {
+                b: link
+                for b, link in graph["links"][a].items()
+                if b in allowed and clueable(graph, a, b, link)
+            }
             for a in allowed
         },
     }
@@ -145,7 +196,7 @@ def pick_chains(graph: dict, allowed: set[str], rng: random.Random) -> list[list
     ranked = []
     for a, b in far:
         for chain in find_chains(sub, a, b, k=3):
-            key = (chain["fallbacks"], -clarity(chain), vibe(graph, a, b))
+            key = (chain["fallbacks"], -clarity(graph, chain), vibe(graph, a, b))
             ranked.append((key, chain["films"]))
     ranked.sort(key=lambda r: r[0])
     return [films for _, films in ranked[:CHAINS_TRIED]]
@@ -197,7 +248,7 @@ def clue_prompt(graph: dict, films: list[str], notes: list[str | None]) -> str:
         )
     lines.append("</films>")
     for k, (a, b) in enumerate(pairwise(films)):
-        ev = link_evidence(graph, a, b)
+        ev = evidence(graph, a, b)
         people = (
             "; ".join(f"{p['name']} ({p['role']})" for p in ev["shared_people"])
             or "none"
@@ -215,7 +266,9 @@ def clue_prompt(graph: dict, films: list[str], notes: list[str | None]) -> str:
     return "\n".join(lines)
 
 
-def clue_problems(clues, hidden_titles: list[str]) -> dict[int, str]:
+def clue_problems(
+    clues, hidden_titles: list[str], unknown: list[list[str]]
+) -> dict[int, str]:
     """{link 0-3: what's wrong} for an LLM reply's clues."""
     problems = {}
     for k in range(LINKS):
@@ -235,6 +288,8 @@ def clue_problems(clues, hidden_titles: list[str]) -> dict[int, str]:
             problems[k] = "named a hidden film"
         elif VAGUE.match(clue.strip()):
             problems[k] = "was only a genre, too vague"
+        elif any(name.casefold() in clue.casefold() for name in unknown[k]):
+            problems[k] = "named someone players won't know"
     return problems
 
 
@@ -257,7 +312,8 @@ def write_clues(graph, films, notes, llm) -> tuple[list[dict], float, list[str]]
     hidden_titles = [graph["films"][f]["label"] for f in films[1:4]]
     user = clue_prompt(graph, films, notes)
     first, cost = ask_for_clues(llm, user)
-    problems = clue_problems(first, hidden_titles)
+    unknown = [evidence(graph, a, b)["unknown_people"] for a, b in pairwise(films)]
+    problems = clue_problems(first, hidden_titles, unknown)
     second, log = [], []
     if problems:
         feedback = "\n".join(
@@ -271,7 +327,7 @@ def write_clues(graph, films, notes, llm) -> tuple[list[dict], float, list[str]]
             f"{user}\n\nSome clues broke the rules:\n{feedback}\nWrite all four clues again, following every rule.",
         )
         cost += more
-    second_problems = clue_problems(second, hidden_titles) if second else None
+    second_problems = clue_problems(second, hidden_titles, unknown) if second else None
 
     out = []
     for k, (a, b) in enumerate(pairwise(films)):
@@ -280,7 +336,7 @@ def write_clues(graph, films, notes, llm) -> tuple[list[dict], float, list[str]]
         elif second_problems is not None and k not in second_problems:
             clue, source = second[k].strip(), "llm-retry"
         else:
-            clue = daily.fallback_clue(link_evidence(graph, a, b), hidden_titles)
+            clue = daily.fallback_clue(evidence(graph, a, b), hidden_titles)
             source = "fallback"
             log.append(f"link {k + 1}: fallback clue")
         out.append({"clue": clue, "source": source})
@@ -290,7 +346,8 @@ def write_clues(graph, films, notes, llm) -> tuple[list[dict], float, list[str]]
 def show(graph: dict, puzzle: dict) -> None:
     films = graph["films"]
     titles = [f"{films[f]['label']} ({films[f]['year']})" for f in puzzle["films"]]
-    print(f"\n#{puzzle['number']}  {puzzle['date']}")
+    pool = f"  (top {puzzle['pool']} films)" if "pool" in puzzle else ""
+    print(f"\n#{puzzle['number']}  {puzzle['date']}{pool}")
     links = puzzle.get("links", [])
     for i, title in enumerate(titles):
         print(f"  {'   ' if 0 < i < 4 else '>> '}{title}")
@@ -349,10 +406,15 @@ def main() -> None:
         if args.reclue:
             chains = [saved[n]["films"]]
         else:
-            allowed = set(ranked_pool[: pool_size(number + n)]) - set().union(*recent)
-            chains = pick_chains(graph, allowed, rng)
+            # Widen the day's pool step by step if no chain fits in it.
+            size, chains = pool_size(number + n), []
+            while not chains and size <= daily.POOL_SIZE:
+                allowed = set(ranked_pool[:size]) - set().union(*recent)
+                chains = pick_chains(graph, allowed, rng)
+                size += POOL_STEP
             if not chains:
                 raise SystemExit(f"No chain found for puzzle {number + n}")
+            puzzle["pool"] = size - POOL_STEP
         if args.dry_run:
             keys = {explain.pair_key(a, b) for a, b in pairwise(chains[0])}
             new_notes += sum(cache.get_note(k) is None for k in keys)
