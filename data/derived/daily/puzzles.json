@@ -46,27 +46,27 @@
    "number": 2,
    "date": "2026-12-08",
    "films": [
-    "Q153677",
-    "Q571032",
-    "Q104123",
+    "Q205447",
+    "Q42198",
     "Q183081",
-    "Q223139"
+    "Q104123",
+    "Q59610"
    ],
    "links": [
     {
-     "clue": "A gunslinging bounty hunter teaming up with a partner for profit.",
-     "source": "llm"
-    },
-    {
-     "clue": "Written and directed by Quentin Tarantino, starring Samuel L. Jackson.",
+     "clue": "A crew of professional thieves planning one big score.",
      "source": "hand"
     },
     {
-     "clue": "A bleak, suspenseful crime thriller about hitmen and stolen money.",
+     "clue": "A relentless hunt through crime where morality and fate blur.",
+     "source": "llm-retry"
+    },
+    {
+     "clue": "A violent hitman story told through tense, morally ambiguous encounters.",
      "source": "llm"
     },
     {
-     "clue": "An ordinary man pursued across the country by dangerous men.",
+     "clue": "Starring Christopher Walken in a supporting role.",
      "source": "llm"
     }
    ],
