@@ -91,3 +91,12 @@ def test_a_people_link_needs_someone_well_known(graph, monkeypatch):
     assert md.clueable(graph, "a", "c", {"match": 0.4})  # a plot link is fine
     monkeypatch.setattr(md, "link_evidence", lambda g, a, b: evidence_with(["Famous"]))
     assert md.clueable(graph, "a", "b", people_only)
+
+
+def test_no_puzzle_has_two_films_with_the_same_title():
+    from src.daily import load_puzzles, normalise
+
+    graph = md.load_graph(md.CATALOGUE)
+    for puzzle in load_puzzles(md.OUT)["puzzles"]:
+        titles = [normalise(graph["films"][f]["label"]) for f in puzzle["films"]]
+        assert len(set(titles)) == 5, puzzle["number"]

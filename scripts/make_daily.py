@@ -11,7 +11,8 @@ Each puzzle is a five-film chain within the POOL_SIZE best-known films:
     (a plot match, or a shared person at least FAMOUS_SITELINKS well known),
     preferring chains whose links have a well-known shared person or a
     clear theme (a plot link with high plot similarity);
-  - at most one film per series or franchise (src/franchise.py), ends included;
+  - at most one film per series or franchise (src/franchise.py), ends included,
+    and no two films with the same title (a remake and its original);
   - no film appears twice within REPEAT_DAYS days.
 Puzzles dated before --start (default: today) are kept as they are; the new
 ones are numbered on from them. The first puzzles use fewer, better-known
@@ -196,6 +197,11 @@ def pick_chains(graph: dict, allowed: set[str], rng: random.Random) -> list[list
     ranked = []
     for a, b in far:
         for chain in find_chains(sub, a, b, k=3):
+            titles = {
+                daily.normalise(graph["films"][f]["label"]) for f in chain["films"]
+            }
+            if len(titles) < len(chain["films"]):
+                continue  # a remake and its original: confusing in a puzzle
             key = (chain["fallbacks"], -clarity(graph, chain), vibe(graph, a, b))
             ranked.append((key, chain["films"]))
     ranked.sort(key=lambda r: r[0])

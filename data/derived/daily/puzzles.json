@@ -45,59 +45,59 @@
   {
    "number": 2,
    "date": "2026-12-08",
-   "pool": 150,
    "films": [
-    "Q134773",
-    "Q171048",
-    "Q187726",
-    "Q171300",
-    "Q213787"
+    "Q104137",
+    "Q201674",
+    "Q104123",
+    "Q72962",
+    "Q42198"
    ],
    "links": [
     {
-     "clue": "Both star Tom Hanks and are comedies with warm, heartfelt stories about a lovable central character.",
+     "clue": "Both are gritty dramas about hard men haunted by violence and the moral cost of past brutality.",
      "source": "llm"
     },
     {
-     "clue": "Both are Pixar fantasy comedies about unlikely buddies who learn to care for a child.",
+     "clue": "Both are bleak, tense dramas of violent, morally charged stories, with Christopher Walken in a supporting role.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy adventures where an unlikely duo must team up to survive a fantastical world, with John Goodman in the cast.",
+     "clue": "Both are violent crime comedies with dark humor and snappy criminal dialogue, written and directed by Quentin Tarantino.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated Disney fantasy musicals with lighthearted humor, romance, and magical folklore.",
+     "clue": "Both are crime thrillers built around heists gone wrong, with morally gray criminals hunted by police.",
      "source": "llm"
     }
-   ]
+   ],
+   "hand_picked": true
   },
   {
    "number": 3,
    "date": "2026-12-09",
    "pool": 150,
    "films": [
-    "Q163872",
-    "Q42759035",
-    "Q215365",
-    "Q126796",
-    "Q103372692"
+    "Q150804",
+    "Q483941",
+    "Q208108",
+    "Q44578",
+    "Q54274"
    ],
    "links": [
     {
-     "clue": "Both are gritty crime thrillers set in a crime-ridden city where a chaotic criminal pushes the place toward collapse.",
+     "clue": "Both are harrowing true-story war dramas about Jewish civilians surviving the Holocaust in Nazi-occupied Poland.",
      "source": "llm"
     },
     {
-     "clue": "Both follow a wounded man whose grief and rage push him toward violence, with Joaquin Phoenix starring in the first.",
+     "clue": "Both are Steven Spielberg-directed true-story dramas centred on a charming, morally complicated man in dangerous situations.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated fantasy tales about a stubborn young protagonist whose pride leads to a magical transformation and growing up.",
+     "clue": "Both films star Leonardo DiCaprio in dramatic stories of young romance against sweeping, high-stakes backdrops.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated fantasy films about a young heroine whose strained bond with her mother sends her into a magical world.",
+     "clue": "Both are epic films built around grand sea voyages, tragic romance and high-stakes spectacle on the ocean.",
      "source": "llm"
     }
    ]
@@ -107,27 +107,27 @@
    "date": "2026-12-10",
    "pool": 150,
    "films": [
-    "Q160618",
-    "Q13417189",
-    "Q104905",
-    "Q103569",
-    "Q5890"
+    "Q191753",
+    "Q215617",
+    "Q246283",
+    "Q15270647",
+    "Q14171368"
    ],
    "links": [
     {
-     "clue": "Both are emotionally intense dramas driven by a central relationship and a character's personal sacrifice, starring Anne Hathaway.",
+     "clue": "Both are Disney animated fairy tales featuring a kind heroine, a prince and a magical story.",
      "source": "llm"
     },
     {
-     "clue": "Both are sci-fi adventures set on a ruined or dying Earth, where a lone journey into space carries the story of humanity's survival.",
+     "clue": "Both are animated musical fairy tales about a royal princess whose life is shaped by magic and family bonds.",
      "source": "llm"
     },
     {
-     "clue": "Both are science fiction adventures about a fragile life facing a hostile, abandoned world, with Sigourney Weaver anchoring the cast.",
+     "clue": "Both are animated family comedies with warm humour and heartfelt bonds, featuring Kristen Bell in the voice cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are dystopian thrillers about a lone hunted figure facing a sinister, unstoppable force, with John Hurt in the cast.",
+     "clue": "Both feature a team of unlikely heroes facing a hidden threat, with a memorable performance from Idris Elba.",
      "source": "llm"
     }
    ]
@@ -135,29 +135,29 @@
   {
    "number": 5,
    "date": "2026-12-11",
-   "pool": 200,
+   "pool": 150,
    "films": [
-    "Q1392744",
-    "Q208108",
-    "Q212965",
-    "Q80379",
-    "Q161678"
+    "Q103372692",
+    "Q126796",
+    "Q215365",
+    "Q40302",
+    "Q134773"
    ],
    "links": [
     {
-     "clue": "Both are true-crime dramas about charming, rule-breaking swindlers whose fraud spirals out of control, with a playful tone and Leonardo DiCaprio in the lead.",
+     "clue": "Both are animated fantasy films about a young heroine whose strained family relationship drives her into a magical world.",
      "source": "llm"
     },
     {
-     "clue": "Both are dramas about young people in high-stakes situations, cleverly navigating deception and survival, with Elizabeth Banks in the cast.",
+     "clue": "Both follow a stubborn young protagonist whose pride leads to a magical transformation and a journey of growing up.",
      "source": "llm"
     },
     {
-     "clue": "Both are action-packed adventures where a young hero is thrown into a deadly quest through a fantastical world.",
+     "clue": "Both are animated family dramas about a young animal whose bond with an unexpected companion is tested by hostility.",
      "source": "llm"
     },
     {
-     "clue": "Both follow a band of heroes on a perilous quest across a magical world, full of action, danger and wizardry.",
+     "clue": "Both are coming-of-age dramas about an unlikely friendship that is tested as the characters grow up, with Kurt Russell in the cast of one.",
      "source": "llm"
     }
    ]
@@ -167,27 +167,27 @@
    "date": "2026-12-12",
    "pool": 150,
    "films": [
-    "Q183081",
-    "Q104123",
-    "Q181069",
-    "Q131074",
-    "Q483815"
+    "Q164963",
+    "Q83495",
+    "Q13417189",
+    "Q108839994",
+    "Q164103"
    ],
    "links": [
     {
-     "clue": "Both are tense crime thrillers centred on hitmen, stolen money and violent, unpredictable pursuits.",
+     "clue": "Both feature a hero who wakes up to a larger hidden war and a memorable villain played by Hugo Weaving.",
      "source": "llm"
     },
     {
-     "clue": "Both are high-stakes action films with gunfight-heavy set pieces and an intense, memorable screen presence from Samuel L. Jackson.",
+     "clue": "Both are science fiction thrillers about a lone protagonist uncovering a hidden reality threatening humanity's fate.",
      "source": "llm"
     },
     {
-     "clue": "Both are epic fantasy adventures with sweeping worlds, battles and quest-driven stories, and Christopher Lee in a commanding role.",
+     "clue": "Both were directed and written by Christopher Nolan and feature Matt Damon and Casey Affleck in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy adventures full of quests, monstrous creatures and sprawling kingdoms, with a heroic journey at their heart.",
+     "clue": "Both are biographical dramas about brilliant scientists whose work is shaped by government secrets and mounting personal strain.",
      "source": "llm"
     }
    ]
@@ -195,29 +195,29 @@
   {
    "number": 7,
    "date": "2026-12-13",
-   "pool": 200,
+   "pool": 250,
    "films": [
-    "Q47221",
-    "Q190525",
-    "Q160060",
-    "Q54274",
-    "Q44578"
+    "Q172284",
+    "Q216929",
+    "Q184701",
+    "Q174385",
+    "Q189330"
    ],
    "links": [
     {
-     "clue": "Both are gritty crime dramas about damaged men unravelling in urban settings, driven by obsession and a troubled sense of justice.",
+     "clue": "Both are animated musical films about a loyal dog or cat finding family and friendship in the city.",
      "source": "llm"
     },
     {
-     "clue": "Both follow a man battling a debilitating condition, and both star Guy Pearce in the lead.",
+     "clue": "Both are animated musical adventures for children, following a cat who bonds with lovable animal companions in a big city.",
      "source": "llm"
     },
     {
-     "clue": "Both feature Geoffrey Rush in a key role.",
+     "clue": "Both are whimsical family adventures built around a lovable cat or a fantastical journey.",
      "source": "llm"
     },
     {
-     "clue": "Both are epic adventure films built around grand sea voyages, tragic romance and high-stakes spectacle on the ocean.",
+     "clue": "Both star Anne Hathaway as a protagonist drawn into a fantastical or high-stakes world.",
      "source": "llm"
     }
    ]
@@ -227,28 +227,28 @@
    "date": "2026-12-14",
    "pool": 200,
    "films": [
-    "Q190050",
-    "Q174385",
-    "Q215617",
-    "Q188439",
-    "Q215518"
+    "Q184605",
+    "Q486609",
+    "Q213787",
+    "Q171300",
+    "Q171861"
    ],
    "links": [
     {
-     "clue": "Both films follow a restless protagonist who questions the rules of their world and gets pulled into a strange, unsettling reality.",
+     "clue": "Both star John Cusack, linking a disaster epic about fleeing catastrophe to a tale of a young woman searching for her lost identity.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy fairy tales about a young heroine drawn into a magical, dreamlike world and a battle against a wicked queen.",
-     "source": "llm"
-    },
-    {
-     "clue": "Both are animated fairy tales about a princess under a magical curse, a wicked enchantress, and a romance that breaks the spell, with musical numbers.",
-     "source": "llm"
-    },
-    {
-     "clue": "Both are animated Disney musicals built on fairy-tale adventures, with a plucky hero or heroine and a magical treasure.",
+     "clue": "Both are animated Disney fantasy musicals with lighthearted comedy and warm, romantic story arcs.",
      "source": "llm-retry"
+    },
+    {
+     "clue": "Both are animated Disney musical fantasies with lighthearted comedy, warm romance, and magical folklore at their heart.",
+     "source": "llm"
+    },
+    {
+     "clue": "Both are romantic comedies with old-fashioned charm, following a plucky heroine chasing her dreams, and both feature John Goodman in the cast.",
+     "source": "llm"
     }
    ]
   },
@@ -257,27 +257,27 @@
    "date": "2026-12-15",
    "pool": 300,
    "films": [
-    "Q165817",
-    "Q131547207",
-    "Q271189",
-    "Q190135",
-    "Q191753"
+    "Q182153",
+    "Q23010088",
+    "Q190908",
+    "Q163038",
+    "Q133654"
    ],
    "links": [
     {
-     "clue": "Both are sweeping ancient-world epics where a battle-hardened hero endures a long journey home.",
+     "clue": "Both feature Michael Keaton, playing a self-serving character with a sharp, scheming streak.",
      "source": "llm"
     },
     {
-     "clue": "Both draw on ancient Greek myth, with heroes whose fates are shaped by meddling gods.",
+     "clue": "Both are crime-driven thrillers following a determined investigator, with Gwyneth Paltrow in the cast of each.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated Disney musicals for families, with young heroes who defy the rulers of their worlds.",
+     "clue": "Both are psychological thrillers that build dread around a disturbing killer and a hidden, unsettling truth.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated musical fairy tales about a young heroine longing for a better life, aided by animal friends.",
+     "clue": "Both are psychological thrillers built on tense encounters with a killer and a disturbing, twisted mind.",
      "source": "llm"
     }
    ]
@@ -287,27 +287,27 @@
    "date": "2026-12-16",
    "pool": 300,
    "films": [
-    "Q55436290",
-    "Q245227",
-    "Q180098",
+    "Q190050",
+    "Q186587",
     "Q207698",
-    "Q186587"
+    "Q180098",
+    "Q245227"
    ],
    "links": [
     {
-     "clue": "Both feature Helen Mirren in the cast and blend adventure with romance and musical numbers.",
+     "clue": "Both are sweeping dramas about a restless, charismatic male lead chasing ambition, violence and meaning, starring the same actor.",
      "source": "llm"
     },
     {
-     "clue": "Both are sweeping sword-and-sandal dramas about a Hebrew hero whose faith and family are tested under foreign rule.",
+     "clue": "Both are epic war dramas about ambitious warriors fighting medieval battles while wrestling with honor, faith and the cost of war, starring the same actor.",
      "source": "llm"
     },
     {
-     "clue": "Both are epic dramas where a nobleman caught in religious and political turmoil seeks redemption through vast battles.",
+     "clue": "Both are sweeping epics where a nobleman caught in religious and political turmoil seeks redemption and justice amid vast battles.",
      "source": "llm"
     },
     {
-     "clue": "Both star Orlando Bloom and follow a warrior torn between honor, faith and the cost of medieval battle.",
+     "clue": "Both are ancient-world sword-and-sandal dramas centering on a Hebrew hero whose faith and family are tested under Egyptian or Roman rule.",
      "source": "llm"
     }
    ]
@@ -317,27 +317,27 @@
    "date": "2026-12-17",
    "pool": 300,
    "films": [
-    "Q185888",
-    "Q164103",
-    "Q108839994",
-    "Q14918344",
-    "Q161087"
+    "Q174284",
+    "Q182692",
+    "Q190643",
+    "Q165817",
+    "Q193835"
    ],
    "links": [
     {
-     "clue": "Both are dramas about a brilliant, socially awkward genius whose ambition strains his relationships with those closest to him.",
+     "clue": "Both feature a rugged, headstrong hero on a dangerous mission, and both star Harrison Ford in a lead role.",
      "source": "llm"
     },
     {
-     "clue": "Both are biographical dramas about gifted mathematicians or physicists whose work is shaped by secrecy and mounting personal strain.",
+     "clue": "Both are Vietnam War dramas showing the brutality and moral collapse of soldiers fighting in the jungle.",
      "source": "llm"
     },
     {
-     "clue": "Both are sweeping biographical dramas about brilliant scientists whose wartime secret work changes history and burdens their personal lives.",
+     "clue": "Both are gritty war dramas following American infantry squads through combat and the moral doubt it creates.",
      "source": "llm"
     },
     {
-     "clue": "Keira Knightley is the only link here: she stars in both films.",
+     "clue": "Both are dramas about a reluctant young man, and both star Matt Damon.",
      "source": "llm"
     }
    ]
@@ -347,27 +347,27 @@
    "date": "2026-12-18",
    "pool": 300,
    "films": [
-    "Q483941",
-    "Q189505",
-    "Q9321426",
-    "Q179503",
-    "Q202371"
+    "Q160060",
+    "Q204191",
+    "Q102244",
+    "Q128518",
+    "Q622769"
    ],
    "links": [
     {
-     "clue": "Both were directed by Steven Spielberg.",
+     "clue": "Both are heartfelt dramas about a flawed man finding his place in a community through family and perseverance.",
      "source": "llm"
     },
     {
-     "clue": "Both are adventure films built around a sea creature and a search across ocean waters.",
+     "clue": "Both follow a young person facing danger and loss, with a strong sense of community and destiny at their heart.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated family adventures about a loyal companion on a long journey far from home, mixing slapstick humor with heartfelt themes.",
+     "clue": "Both are epic adventures where a young or wronged hero battles dark, corrupt forces, and one shared cast member appears.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated adventures where a wild hidden world full of danger and daring rescues drives the story.",
+     "clue": "Both are epic action films about a powerful hero defending family and people against a tyrannical ruler, starring Russell Crowe.",
      "source": "llm"
     }
    ]
@@ -377,27 +377,27 @@
    "date": "2026-12-19",
    "pool": 300,
    "films": [
-    "Q183066",
-    "Q190643",
-    "Q46717",
-    "Q218894",
-    "Q179673"
+    "Q485983",
+    "Q495850",
+    "Q179503",
+    "Q9321426",
+    "Q189505"
    ],
    "links": [
     {
-     "clue": "Both are war dramas showing soldiers in combat and the psychological toll of fighting.",
+     "clue": "Both are animated family comedies where overprotective parents and a heroine-led quest drive the story, with John Cleese in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are rugged action films and share Johnny Depp in the cast.",
+     "clue": "Both are animated family adventures about prehistoric life, where a protective group leaves home to face strange creatures.",
      "source": "llm"
     },
     {
-     "clue": "Both are adventure fantasies built around sea voyages, cross-cultural romance, and a quest for treasure.",
+     "clue": "Both are animated family adventures centred on a loyal, lovable companion on a long journey, mixing slapstick with heartfelt family themes.",
      "source": "llm"
     },
     {
-     "clue": "Both are Disney animated musicals about romance blossoming across barriers of station and culture.",
+     "clue": "Both are adventure films built around a sea creature and a search across ocean waters.",
      "source": "llm"
     }
    ]
@@ -407,27 +407,27 @@
    "date": "2026-12-20",
    "pool": 300,
    "films": [
-    "Q6144664",
-    "Q18517638",
-    "Q208263",
-    "Q46551",
-    "Q189330"
+    "Q161087",
+    "Q217020",
+    "Q13091172",
+    "Q171453",
+    "Q162255"
    ],
    "links": [
     {
-     "clue": "Both are animated family films about toys or a child's imagination, following characters on fantastical, emotional journeys.",
+     "clue": "Both are big-budget fantasy adventures with quest-driven plots and an actor from Stellan Skarsgård's cast.",
      "source": "llm"
     },
     {
-     "clue": "Both star Tom Hanks in warm, heartfelt fantasy stories with a kind-hearted, emotionally resonant tone.",
+     "clue": "Both are Marvel-style superhero adventures where Stan Lee worked as a writer and cast member.",
      "source": "llm"
     },
     {
-     "clue": "Both are dark period dramas about mysterious powers and the moral cost of obsession, with a touch of fantasy.",
+     "clue": "Both are sci-fi action spectacles built around futuristic technology and high-stakes robot-driven battles.",
      "source": "llm"
     },
     {
-     "clue": "Both are twisty, obsessive dramas about masks and secret identities, starring Christian Bale and Michael Caine.",
+     "clue": "Both are science fiction action films about robots or cyborgs waging war across time with explosive showdowns.",
      "source": "llm"
     }
    ]
@@ -437,27 +437,27 @@
    "date": "2026-12-21",
    "pool": 300,
    "films": [
-    "Q18604504",
-    "Q19347291",
-    "Q23010088",
-    "Q13619743",
-    "Q182944"
+    "Q4941",
+    "Q183555",
+    "Q18199330",
+    "Q193695",
+    "Q189875"
    ],
    "links": [
     {
-     "clue": "Both are 2016 superhero films centred on rough-edged antiheroes with dark violence and sardonic, R-rated humour.",
+     "clue": "Both are action-packed spy and adventure films with high-stakes chases and globe-trotting danger.",
      "source": "llm"
     },
     {
-     "clue": "Both are superhero films about wisecracking heroes fighting armed criminals who use stolen or experimental technology.",
+     "clue": "Both are fantasy adventures packed with magic, creatures and quests across distant worlds.",
      "source": "llm"
     },
     {
-     "clue": "Michael Keaton is the only link: he appears in both, playing a villain in one.",
+     "clue": "Both are fantasy adventures where an ordinary person is pulled into a magical world of strange creatures and witches.",
      "source": "llm"
     },
     {
-     "clue": "Geoffrey Rush is the only link: he appears in both in supporting roles.",
+     "clue": "Both are classic fantasy adventures where a young girl stumbles into a whimsical, dreamlike land full of strange characters.",
      "source": "llm"
     }
    ]
@@ -467,27 +467,27 @@
    "date": "2026-12-22",
    "pool": 500,
    "films": [
-    "Q323827",
-    "Q486609",
-    "Q3521099",
-    "Q465275",
-    "Q83161"
+    "Q116845",
+    "Q20001199",
+    "Q83808444",
+    "Q207536",
+    "Q29054009"
    ],
    "links": [
     {
-     "clue": "Both are sweeping period dramas about a young woman whose life is upended by the turmoil of Russia's revolutionary era.",
+     "clue": "Both are comedies built around a lead character working through personal turmoil and recovery with a supporting cast of quirky companions.",
      "source": "llm"
     },
     {
-     "clue": "Both are lavish period capers built around a hunt for a lost treasure, blending drama with whimsical adventure.",
+     "clue": "Both are sprawling science fiction adventures featuring a multiverse-scale threat and a family-driven emotional core.",
      "source": "llm"
     },
     {
-     "clue": "Both are whimsical comedies with meticulous visual style, directed and written by Wes Anderson, featuring Bill Murray and Owen Wilson.",
+     "clue": "Both are science fiction action films where reality bends across multiple realities and characters' identities are tested by impossible choices.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated family adventures about clever farm animals outwitting human farmers, with a warm tone and loyal friendship.",
+     "clue": "Both are science fiction action films about machines turning against humanity, with relentless robotic pursuers and an apocalyptic war.",
      "source": "llm"
     }
    ]
@@ -497,27 +497,27 @@
    "date": "2026-12-23",
    "pool": 500,
    "films": [
-    "Q207536",
-    "Q164963",
-    "Q329316",
-    "Q29011",
-    "Q19946102"
+    "Q214801",
+    "Q488655",
+    "Q16857406",
+    "Q43051",
+    "Q191803"
    ],
    "links": [
     {
-     "clue": "Both are epic sagas where a chosen hero battles an overwhelming evil force threatening an entire world, with Hugo Weaving in the cast.",
+     "clue": "Both are comedies about a man trapped in a controlled, artificial world slowly discovering something is wrong.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy quests where a young hero and loyal companion cross dangerous lands to stop a dark lord seizing a powerful magical object.",
+     "clue": "Both are fantasy films with a playful, offbeat comic tone and Bill Murray in a memorable supporting role.",
      "source": "llm"
     },
     {
-     "clue": "Both follow a young protagonist drawn into a magical quest against a dark sorcerer, filled with whimsical creatures and enchanted settings.",
+     "clue": "Both are fantasy dramas about a young creature growing up in the wild, shaped by a parent's loss and lessons of survival.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy dramas about a character cursed by a witch or enchantress who must look past appearances to find love or courage.",
+     "clue": "Both are animated coming-of-age stories about a young animal learning responsibility and loss in forest or savanna settings.",
      "source": "llm"
     }
    ]
@@ -527,27 +527,27 @@
    "date": "2026-12-24",
    "pool": 500,
    "films": [
-    "Q171861",
-    "Q20856802",
-    "Q495850",
-    "Q66738105",
-    "Q919649"
+    "Q192115",
+    "Q208263",
+    "Q181086",
+    "Q108297",
+    "Q131390"
    ],
    "links": [
     {
-     "clue": "Both are romantic dramas with comedic touches about performers chasing big dreams in the entertainment industry.",
+     "clue": "Both are gritty crime dramas about troubled men trapped in brutal worlds of violence and moral struggle.",
      "source": "llm"
     },
     {
-     "clue": "Both star Emma Stone and feature her as a central character in a comedy about an unusual relationship.",
+     "clue": "Both are dramas set largely within a prison, centering on inmates facing harsh treatment and cruelty.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated comedy adventures where a young heroine and her family face a dangerous fantasy world together.",
+     "clue": "Both are dark, sweeping dramas about violence and the abuse of power, with brutal action scenes.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy adventures built around a quest for treasure, with a dragon threatening the land and a battle over riches.",
+     "clue": "Both are epic sword-and-sandal films about ancient warriors who fight against a vast empire for their freedom.",
      "source": "llm"
     }
    ]
@@ -557,27 +557,27 @@
    "date": "2026-12-25",
    "pool": 500,
    "films": [
-    "Q16857406",
-    "Q610502",
-    "Q35951",
-    "Q189889",
-    "Q190086"
+    "Q323827",
+    "Q318766",
+    "Q171048",
+    "Q29906232",
+    "Q182254"
    ],
    "links": [
     {
-     "clue": "Both feature a voice role by Christopher Walken playing a menacing, scheming character.",
+     "clue": "Both are dramas about ordinary people trapped by political upheaval and forces beyond their control.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated comedy-adventures where a band of misfit characters tries to find their way home or to freedom.",
+     "clue": "Both star Tom Hanks in a role as a man stranded and waiting out an unexpected situation.",
      "source": "llm"
     },
     {
-     "clue": "Both feature Queen Latifah in the cast, delivering a playful, boisterous comedic energy.",
+     "clue": "Both are family-friendly comedies built around a mismatched pair of misfit companions on a fast-paced adventure.",
      "source": "llm"
     },
     {
-     "clue": "Both are witty, cynical stories of showbiz ambition, jazz-age performance and characters bending rules to get ahead.",
+     "clue": "Both are family comedies with goofy gags, a lovable troublemaking lead, and an action-packed chase to protect something important.",
      "source": "llm"
     }
    ]
@@ -587,27 +587,27 @@
    "date": "2026-12-26",
    "pool": 500,
    "films": [
-    "Q18002795",
-    "Q40302",
+    "Q188474",
+    "Q190910",
     "Q7737199",
-    "Q3512046",
-    "Q788822"
+    "Q14920425",
+    "Q209481"
    ],
    "links": [
     {
-     "clue": "Both are survival-themed dramas where a harsh wilderness tests the loyalty between companions.",
+     "clue": "Both are animated family comedies built around a lovable animal cast and mismatched friends facing wild adventures.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated family stories about an unlikely friendship between a young creature and a companion, tested by hardship.",
+     "clue": "Both are animated family adventures about a lonely underdog creature on a perilous prehistoric journey with an unlikely companion.",
      "source": "llm"
     },
     {
-     "clue": "Both are adventure stories about a young protagonist facing dangerous creatures in a wild, prehistoric-feeling landscape.",
+     "clue": "Both star Neil Patrick Harris in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are science fiction stories about creations, digital or genetic, slipping beyond human control, with a star who appears in both.",
+     "clue": "Both are dark, unsettling dramas about marriages fractured by infidelity, secrets and suspicion.",
      "source": "llm"
     }
    ]
@@ -617,27 +617,27 @@
    "date": "2026-12-27",
    "pool": 500,
    "films": [
-    "Q146673",
-    "Q14920425",
-    "Q209481",
-    "Q22998395",
-    "Q318975"
+    "Q183066",
+    "Q244963",
+    "Q51416",
+    "Q105387",
+    "Q233464"
    ],
    "links": [
     {
-     "clue": "Both are twisty thrillers built on deceptive, manipulative women who turn a murder investigation into a game of misdirection.",
+     "clue": "Both are gritty action dramas about battle-scarred soldiers pushed to the edge by violence and war.",
      "source": "llm"
     },
     {
-     "clue": "Both are dark dramas about marriages fractured by infidelity, secrets and suspicion, with an unsettling psychological tone.",
+     "clue": "Both feature a lone, out-of-place protagonist hunted by authorities, and Sylvester Stallone was involved in both as a cast member.",
      "source": "llm"
     },
     {
-     "clue": "Both star Nicole Kidman in dark, tense stories about a hero drawn into a hidden world full of unsettling secrets.",
+     "clue": "Both are big-budget science fiction action films about humanity fighting alien invaders, with Will Smith in the lead.",
      "source": "llm"
     },
     {
-     "clue": "Both are underwater-kingdom adventures centred on the lost city of Atlantis, blending fantasy, action and ancient-civilisation mystery.",
+     "clue": "Both feature Jeff Goldblum in their cast.",
      "source": "llm"
     }
    ]
@@ -647,27 +647,27 @@
    "date": "2026-12-28",
    "pool": 500,
    "films": [
-    "Q150804",
-    "Q109116",
-    "Q45602",
-    "Q172284",
-    "Q37785"
+    "Q155476",
+    "Q192212",
+    "Q46551",
+    "Q131074",
+    "Q204662"
    ],
    "links": [
     {
-     "clue": "Both are war dramas about Jewish protagonists surviving persecution under Nazi occupation in Europe.",
+     "clue": "Both are action-driven crime stories built around high-speed vehicle chases and underworld intrigue.",
      "source": "llm"
     },
     {
-     "clue": "Both are Charlie Chaplin comedies that blend slapstick with sharp satire of political power, starring Paulette Goddard.",
+     "clue": "Both star Michael Caine, and both follow a clever plot full of rivalry, secrets and a risky scheme.",
      "source": "llm"
     },
     {
-     "clue": "Both are romantic comedies centred on a love story between a working-class man and a woman from a different world.",
+     "clue": "Both are fantasy tales of obsession and betrayal, with Andy Serkis in the cast of each.",
      "source": "llm"
     },
     {
-     "clue": "Both are heartwarming family stories about a loyal animal and the bonds of friendship on a farm or in a home.",
+     "clue": "Both are fantasy adventures about a young hero destined for greatness, drawn into a quest for a legendary weapon or ruler.",
      "source": "llm"
     }
    ]
@@ -677,27 +677,27 @@
    "date": "2026-12-29",
    "pool": 500,
    "films": [
-    "Q471716",
-    "Q103474",
-    "Q106428",
-    "Q18547944",
-    "Q637212"
+    "Q40895",
+    "Q4341553",
+    "Q486588",
+    "Q60997779",
+    "Q207916"
    ],
    "links": [
     {
-     "clue": "Both are slow, meticulously composed films about a lone man's ambition, fate and downfall, directed by the same filmmaker.",
+     "clue": "Both are Disney-style animated fantasies about small, mistreated characters who learn to trust a guiding friend on a journey.",
      "source": "llm"
     },
     {
-     "clue": "Both follow astronauts on a space mission that goes wrong, leaving the crew to survive far from home.",
+     "clue": "Both are fairy-tale fantasies that playfully twist storybook characters and morals with a comedic tone.",
      "source": "llm"
     },
     {
-     "clue": "Both are gripping survival dramas about astronauts stranded far from Earth, where ingenuity and teamwork under pressure drive the tension.",
+     "clue": "Both are animated action-comedy adventures with irreverent humor and villains-and-heroes chaos, featuring Julie Andrews in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are adventure films with a sci-fi streak, and actress Kristen Wiig appears in each.",
+     "clue": "Both are action-packed adventures with high-stakes missions and fast-paced chases, and both feature Michelle Yeoh in the cast.",
      "source": "llm"
     }
    ]
@@ -707,27 +707,27 @@
    "date": "2026-12-30",
    "pool": 500,
    "films": [
-    "Q218235",
-    "Q209170",
-    "Q204191",
-    "Q102244",
-    "Q212145"
+    "Q202326",
+    "Q192934",
+    "Q213411",
+    "Q91540",
+    "Q221679"
    ],
    "links": [
     {
-     "clue": "Both are whimsical family fantasies where a magical, eccentric figure brings wonder into ordinary, struggling lives.",
+     "clue": "Both are crime-driven tales of power, secrets and shadowy conspiracies tied to Vatican intrigue.",
      "source": "llm"
     },
     {
-     "clue": "Both are heartwarming fantasy comedies where a magical intervention reshapes an ordinary family's life.",
+     "clue": "Both star Tom Hanks as a man facing a race against time and mounting danger.",
      "source": "llm"
     },
     {
-     "clue": "Both follow a young person facing danger and loss, with a strong sense of community and destiny at their heart.",
+     "clue": "Both are adventure stories directed by Robert Zemeckis about ordinary people thrown into extraordinary situations.",
      "source": "llm"
     },
     {
-     "clue": "Both feature Robbie Coltrane and John Cleese in supporting roles as British comic performers.",
+     "clue": "Both are sci-fi adventures about a young inventive teen who travels through time, mixing comedy with family themes.",
      "source": "llm"
     }
    ]
@@ -737,27 +737,27 @@
    "date": "2026-12-31",
    "pool": 500,
    "films": [
-    "Q207916",
-    "Q156608",
-    "Q116845",
-    "Q233464",
-    "Q107270"
+    "Q329316",
+    "Q719915",
+    "Q212965",
+    "Q18154496",
+    "Q201687"
    ],
    "links": [
     {
-     "clue": "Both are high-octane spy thrillers where a secret operative uncovers a conspiracy threatening global conflict.",
+     "clue": "Both are fantasy adventures following a band of unlikely heroes on a perilous quest against dark forces.",
      "source": "llm"
     },
     {
-     "clue": "Both star Julia Stiles, and both follow a damaged protagonist trying to reclaim a sense of self.",
+     "clue": "Both are fantasy-adventure films about young heroes fighting for survival against powerful, oppressive forces.",
      "source": "llm"
     },
     {
-     "clue": "Both are romantic comedies built on sharp, talky humor and the anxious, messy search for love.",
+     "clue": "Both are gripping dramas where a determined protagonist takes on powerful institutions, with Stanley Tucci in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are romantic dramas about lonely people who find an unexpected, tender connection that changes their lives.",
+     "clue": "Both are dramas based on true stories of people who take on powerful institutions and fight for justice.",
      "source": "llm"
     }
    ]
@@ -767,27 +767,27 @@
    "date": "2027-01-01",
    "pool": 500,
    "films": [
-    "Q43051",
-    "Q199839",
-    "Q27044293",
-    "Q188474",
-    "Q205447"
+    "Q181540",
+    "Q2579784",
+    "Q106428",
+    "Q187278",
+    "Q55436290"
    ],
    "links": [
     {
-     "clue": "Both are classic animated musicals about a young animal growing up in the forest under the guidance of a wise elder.",
+     "clue": "Both films feature Alfonso Cuarón, who directed, wrote and acted in one of them, in a gripping, globe-spanning thriller.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated Disney musicals about a young hero raised among animals who must find his place in the wild.",
+     "clue": "Both are tense survival dramas about people stranded in a disaster far from home, with Ed Harris in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated family comedies set in African wildlife settings, centred on lion protagonists and lively animal communities.",
+     "clue": "Both star Tom Hanks as a loyal friend facing danger and struggling to make it back home.",
      "source": "llm"
     },
     {
-     "clue": "Both are comedies built around an ensemble of colourful characters pulling off a plan, featuring cast member Bernie Mac.",
+     "clue": "Both are comedies about toys discovering the real world and searching for their own identity.",
      "source": "llm"
     }
    ]
@@ -797,27 +797,27 @@
    "date": "2027-01-02",
    "pool": 500,
    "films": [
-    "Q105387",
-    "Q20001199",
-    "Q4447",
-    "Q60072",
-    "Q190956"
+    "Q109331",
+    "Q208269",
+    "Q6144664",
+    "Q104845027",
+    "Q66738105"
    ],
    "links": [
     {
-     "clue": "Both are big effects-driven sci-fi adventures where alien invaders threaten Earth and an ensemble of heroes must save the day.",
+     "clue": "Both films use a bold, inventive premise about memory and the mind, with Elijah Wood appearing in each.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated comedies about lovable misfits who bicker, bond, and become an unlikely family through slapstick and heart.",
+     "clue": "Both are bittersweet fantasy stories where a protagonist journeys through the workings of their own inner world.",
      "source": "llm"
     },
     {
-     "clue": "Both have a warm family story centred on a caring guardian who transforms a household of children, with Julie Andrews in the cast.",
+     "clue": "Both are coming-of-age family films about a young girl whose inner world reshapes her emotional life.",
      "source": "llm"
     },
     {
-     "clue": "Both are musical dramas set in Austria, built around the emotional power of music and a biographical or sung story.",
+     "clue": "Both are animated fantasy adventures about young heroines mastering inherited magic while navigating family and friendship.",
      "source": "llm"
     }
    ]
@@ -827,27 +827,27 @@
    "date": "2027-01-03",
    "pool": 500,
    "films": [
-    "Q206388",
-    "Q192115",
-    "Q190908",
-    "Q23781155",
-    "Q20502242"
+    "Q172975",
+    "Q131547207",
+    "Q271189",
+    "Q190135",
+    "Q18647981"
    ],
    "links": [
     {
-     "clue": "Both are gritty crime stories built around organised crime, brutal violence and gangsters bound by shifting loyalties.",
+     "clue": "Both follow a protagonist caught in a web of deceit, with loyalties tested at every turn, and both star Matt Damon.",
      "source": "llm"
     },
     {
-     "clue": "Both are bleak, rain-soaked crime thrillers where a hardened lawman confronts a corrupt city and moral darkness.",
+     "clue": "Both draw on ancient Greek myth, following heroes whose journeys are shaped by gods and their meddling.",
      "source": "llm"
     },
     {
-     "clue": "Both feature a team of heroes racing against a relentless, morally twisted antagonist, with Gwyneth Paltrow in a supporting role.",
+     "clue": "Both are animated Disney musicals for families, with young heroes who defy the gods or rulers of their worlds to find their place.",
      "source": "llm"
     },
     {
-     "clue": "Both are big-budget superhero adventures where heroes battle world-threatening villains in epic, larger-than-life action sequences.",
+     "clue": "Both are musical animated adventures about a young heroine drawn to the sea and a quest that tests her courage.",
      "source": "llm"
     }
    ]
@@ -857,27 +857,27 @@
    "date": "2027-01-04",
    "pool": 500,
    "films": [
-    "Q135465",
-    "Q189540",
-    "Q207130",
-    "Q719915",
-    "Q190588"
+    "Q200804",
+    "Q104814",
+    "Q104905",
+    "Q3604746",
+    "Q159063"
    ],
    "links": [
     {
-     "clue": "Both are Akira Kurosawa films starring Toshirō Mifune, sharing samurai drama and morally complex human nature.",
+     "clue": "Both are science fiction action thrillers where a tough, outmatched team fights a relentless alien hunter or swarm in hostile territory.",
      "source": "llm"
     },
     {
-     "clue": "Both are epic period dramas about a warrior mentoring a community against violence, honoring samurai tradition.",
+     "clue": "Both are science fiction adventures about a damaged future, where a lone robot or survivor faces corporate greed, and Sigourney Weaver stars in both.",
      "source": "llm"
     },
     {
-     "clue": "Both are epic adventures where a warrior-like band pursues a dangerous mission, and Billy Connolly appears in both.",
+     "clue": "Both are science fiction adventures about outsider heroes fighting to protect fragile worlds damaged by greed, and Sigourney Weaver appears in both.",
      "source": "llm"
     },
     {
-     "clue": "Both star Martin Freeman, a single shared actor linking an epic fantasy quest to a Christmas romance.",
+     "clue": "Both star Kate Winslet in drama films centred on human relationships, buried secrets and emotional weight.",
      "source": "llm"
     }
    ]
@@ -887,27 +887,27 @@
    "date": "2027-01-05",
    "pool": 500,
    "films": [
-    "Q18407657",
-    "Q15624215",
-    "Q20382729",
-    "Q25188",
-    "Q169082"
+    "Q146673",
+    "Q23781155",
+    "Q27044293",
+    "Q223163",
+    "Q199839"
    ],
    "links": [
     {
-     "clue": "Both star Scarlett Johansson as a heroine whose extraordinary abilities put her at the centre of high-stakes conflict.",
+     "clue": "Both star Michael Douglas in the cast, though their worlds could hardly be more different.",
      "source": "llm"
     },
     {
-     "clue": "Both are science fiction films where a woman's extraordinary experience reshapes her understanding of time, communication and her own mind.",
+     "clue": "Both are big-budget adventures about heroes facing devastating loss and fighting to restore what was taken.",
      "source": "llm"
     },
     {
-     "clue": "Both are cerebral science fiction thrillers built on a mind-bending puzzle, with a mystery unfolding through layered storytelling.",
+     "clue": "Both are animated musical comedies about an arrogant royal who must learn humility and responsibility.",
      "source": "llm"
     },
     {
-     "clue": "Both star Joseph Gordon-Levitt in a leading role, moving from a teen romantic comedy to a mind-bending thriller.",
+     "clue": "Both are animated Disney-style musical comedies following a roguish character forced into a jungle journey with a reluctant companion.",
      "source": "llm"
     }
    ]
@@ -917,27 +917,27 @@
    "date": "2027-01-06",
    "pool": 500,
    "films": [
-    "Q484048",
-    "Q206124",
-    "Q18602670",
-    "Q243643",
-    "Q182218"
+    "Q18547944",
+    "Q213081",
+    "Q29588607",
+    "Q27411",
+    "Q221103"
    ],
    "links": [
     {
-     "clue": "Both are whimsical romantic comedies set in Paris with a dreamy, imaginative tone.",
+     "clue": "Both are science fiction adventures where a lone survivor or small crew faces overwhelming odds with resourceful problem-solving.",
      "source": "llm"
     },
     {
-     "clue": "Both feature Léa Seydoux in the cast.",
+     "clue": "Both are action-packed space-adventure stories where a young hero steps into a legacy and sacrifice drives the plot, with Chris Pine in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are action-packed adventures about a relentless hero hunting a shadowy criminal mastermind across Europe.",
+     "clue": "Both are comedies that play with superhero and horror conventions while centering on a teenage protagonist, with Liev Schreiber in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both feature Robert Downey Jr. in the cast.",
+     "clue": "Both are slasher horror films about a masked killer stalking teenagers in a quiet town, driven by mystery and suspense.",
      "source": "llm"
     }
    ]
