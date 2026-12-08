@@ -4,129 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Movie Matcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&family=Libre+Baskerville:ital@1&family=Limelight&family=Yellowtail&display=swap">
+<link rel="stylesheet" href="/cinema.css">
 <style>
-  :root {
-    --bg: #f7f6f3; --card: #fff; --text: #1d1d1f; --muted: #6b6b70;
-    --line: #dddad3; --accent: #b3402a; --accent-text: #fff; --soft: #f1ede6;
+  .neon.home { font-size: 60px; }
+  /* Daily Challenge preview: both end films and three hidden ones. */
+  .feature { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .preview { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .preview .end { width: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .preview .end::before {
+    content: ""; width: 56px; height: 56px; border-radius: 50%; border: 5px solid var(--rim-endpoint);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #161618; --card: #1f1f22; --text: #ededee; --muted: #a0a0a6;
-      --line: #34343a; --accent: #e0745e; --accent-text: #161618; --soft: #29292d;
-    }
+  .preview .end span { font-size: 11px; line-height: 14px; text-align: center; color: var(--cream); }
+  .preview .hidden {
+    width: 44px; height: 44px; margin-top: 6px; border-radius: 50%; border: 4px solid var(--amber);
+    display: flex; align-items: center; justify-content: center;
+    font-family: Limelight, serif; font-size: 18px; color: var(--amber);
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  .feature .btn-hero { width: 100%; }
+  .divider { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+  .divider span { line-height: normal; font-size: 10.5px; letter-spacing: .28em; color: var(--muted); font-weight: 600; }
+  #form { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  #form h2 { margin: 0; font-family: Limelight, serif; font-weight: 400; font-size: 22px; line-height: normal; color: var(--title); }
+  #form p { margin: 0; font-size: 13.5px; line-height: 19px; color: var(--soft-text); }
+  #form label { font-size: 11px; line-height: normal; letter-spacing: .18em; color: var(--muted); font-weight: 600; }
+  #form .btn { margin-top: 4px; font-size: 15px; }
+  /* As designed: the outline stays lit until both films are picked. */
+  #form .btn:disabled { opacity: 1; }
+  #status { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--muted); text-align: center; }
+  #status.error { color: #F08A8F; }
+
+  /* Results */
+  .results-page { padding-top: 22px; gap: 16px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; height: 28px; }
+  /* 44px tall to tap, without making the bar taller than the design. */
+  .topbar .link-btn { font-size: 13px; padding: 0; text-decoration: none; height: 44px; margin: -8px 0; }
+  .topbar .neon { font-size: 28px; text-shadow: 0 0 1px #FFF1D6, 0 0 5px rgba(255, 150, 60, .5), 0 0 14px rgba(255, 90, 40, .2); }
+  .tabs { display: flex; gap: 8px; }
+  .tabs button {
+    flex: 1; height: 44px; border-radius: 22px; border: 1.5px solid var(--input-line);
+    background: transparent; color: var(--soft-text); font: 600 14px Inter, sans-serif;
+    letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
   }
-  main, footer { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-  h1 { font-size: 1.8rem; margin: 32px 0 4px; }
-  .lede { color: var(--muted); margin: 0 0 24px; }
-  .daily-link { color: var(--accent); font-weight: 600; white-space: nowrap; }
-  form { display: grid; gap: 12px; grid-template-columns: 1fr 1fr auto; align-items: end; }
-  @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
-  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
-  .picker { position: relative; }
-  input {
-    width: 100%; padding: 10px 12px; font: inherit; color: var(--text);
-    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  .tabs button[aria-selected="true"] { border-color: var(--amber); background: var(--amber); color: var(--bg); font-weight: 700; }
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  .actions .btn-hero { height: 52px; border-radius: 26px; font-size: 16px; }
+  .actions .btn { width: 100%; }
+  #thanks { margin: 0; text-align: center; font-size: 13px; color: var(--neon); }
+  #thanks:empty { display: none; }
+  details.how { align-self: center; text-align: center; width: 100%; }
+  details.how summary {
+    list-style: none; cursor: pointer; color: var(--amber); text-decoration: underline;
+    font-size: 12.5px; padding: 6px; width: fit-content; margin: 0 auto;
   }
-  input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  ul.suggestions {
-    position: absolute; z-index: 2; left: 0; right: 0; top: 100%; margin: 4px 0 0;
-    padding: 4px; list-style: none; background: var(--card);
-    border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .12);
-  }
-  ul.suggestions:empty { display: none; }
-  ul.suggestions li { padding: 8px 10px; border-radius: 6px; cursor: pointer; }
-  ul.suggestions li[aria-selected="true"], ul.suggestions li:hover { background: var(--soft); }
-  .year { color: var(--muted); }
-  button {
-    padding: 10px 18px; font: inherit; font-weight: 600; border: 0; border-radius: 8px;
-    background: var(--accent); color: var(--accent-text); cursor: pointer;
-  }
-  button:disabled { opacity: .5; cursor: default; }
-  #status { min-height: 1.5em; margin: 16px 0; color: var(--muted); }
-  #status.error { color: var(--accent); }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 16px; display: flex; flex-direction: column;
-  }
-  .card h2 { font-size: 1rem; margin: 0 0 12px; }
-  .card ol.chain { flex: 1; }
-  .card .pick { margin-top: 16px; width: 100%; }
-  .card.chosen { border-color: var(--accent); }
-  #thanks { margin: 16px 0 32px; min-height: 1.5em; text-align: center; color: var(--muted); }
-  ol.chain { list-style: none; margin: 0; padding: 0; }
-  .film a { color: var(--text); font-weight: 600; text-decoration: none; }
-  .film a:hover { text-decoration: underline; }
-  .stars { color: var(--muted); font-size: .9rem; }
-  .why {
-    margin: 6px 0 6px 10px; padding: 4px 0 4px 14px; border-left: 2px solid var(--line);
-    font-size: .88rem; color: var(--muted);
-  }
-  .why .tag {
-    display: inline-block; margin: 2px 6px 2px 0; padding: 1px 8px; border-radius: 999px;
-    background: var(--soft); color: var(--text);
-  }
-  .why .note { margin: 0; color: var(--text); font-size: .95rem; }
-  .why .note b { color: var(--muted); font-weight: 600; }
-  .why details { margin-top: 2px; }
-  .why summary { cursor: pointer; width: fit-content; }
-  .why details[open] summary { margin-bottom: 2px; }
-  footer { color: var(--muted); font-size: .85rem; padding-top: 24px; padding-bottom: 32px; }
-  footer a { color: inherit; }
+  details.how summary::-webkit-details-marker { display: none; }
+  .how ol { list-style: none; margin: 10px 0 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+  .how li { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+  .how li b { color: var(--title); font-weight: 600; }
+  .how .tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .how .tag { padding: 1px 8px; border-radius: 10px; background: #2E1718; color: var(--soft-text); font-size: 12px; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Movie Matcher</h1>
-  <p class="lede">Pick two films. Get two different five-film paths between them, then pick the better one.
-    <a class="daily-link" href="/daily">Play today's Daily Challenge →</a></p>
+<main class="page" id="home">
+  <div class="eyebrow">Now showing at</div>
+  <h1 class="neon home">Movie Matcher</h1>
+  <div id="daily-sign"></div>
 
-  <form id="form" autocomplete="off">
+  <section class="column feature" aria-labelledby="daily-heading">
+    <h2 class="sr-only" id="daily-heading">The Daily Challenge</h2>
+    <ol class="preview" id="preview" hidden></ol>
+    <a class="btn btn-hero" href="/daily">Play today's challenge</a>
+  </section>
+
+  <div class="column divider" aria-hidden="true"><span>SECOND FEATURE</span></div>
+
+  <form class="column" id="form" autocomplete="off">
+    <h2>Link any two films</h2>
+    <p>Pick a film each. We'll find two five-film chains between them, and you choose the better one.</p>
+    <label for="a">FROM</label>
     <div class="picker">
-      <label for="a">From</label>
-      <input id="a" type="text" placeholder="e.g. Toy Story" role="combobox"
+      <input class="field" id="a" type="text" placeholder="Search films…" role="combobox"
              aria-expanded="false" aria-controls="a-list" aria-autocomplete="list">
       <ul class="suggestions" id="a-list" role="listbox"></ul>
     </div>
+    <label for="b">TO</label>
     <div class="picker">
-      <label for="b">To</label>
-      <input id="b" type="text" placeholder="e.g. The Godfather" role="combobox"
+      <input class="field" id="b" type="text" placeholder="Search films…" role="combobox"
              aria-expanded="false" aria-controls="b-list" aria-autocomplete="list">
       <ul class="suggestions" id="b-list" role="listbox"></ul>
     </div>
-    <button id="go" type="submit" disabled>Find chains</button>
+    <button class="btn btn-amber" id="go" type="submit" disabled>Find chains</button>
+    <p id="status" role="status"></p>
   </form>
 
-  <p id="status" role="status"></p>
-  <section id="results"></section>
-  <p id="thanks" role="status"></p>
+  <footer class="credits">
+    Film data: <a href="https://www.wikidata.org/">Wikidata</a> (CC0) ·
+    <a href="https://en.wikipedia.org/">Wikipedia</a>
+    (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)
+  </footer>
 </main>
 
-<footer>
-  Film data from <a href="https://www.wikidata.org/">Wikidata</a> (CC0).
-  Starring lists and plot summaries from <a href="https://en.wikipedia.org/">Wikipedia</a>
-  (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
-</footer>
+<main class="page results-page" id="results" hidden>
+  <div class="column topbar">
+    <button class="link-btn" id="back" type="button">← New search</button>
+    <div class="neon" aria-hidden="true">Movie Matcher</div>
+  </div>
+  <div id="pair-sign"></div>
+  <div class="column tabs" role="tablist" aria-label="Choose a route" id="tabs"></div>
+  <div id="route" role="tabpanel"></div>
+  <div class="column actions" id="actions">
+    <button class="btn btn-hero" id="better" type="button"></button>
+    <button class="btn" id="other" type="button"></button>
+    <p id="thanks" role="status"></p>
+    <details class="how" id="how">
+      <summary>How these films link</summary>
+      <ol id="how-list"></ol>
+    </details>
+  </div>
+</main>
 
+<script src="/cinema.js"></script>
 <script>
 "use strict";
 const chosen = { a: null, b: null };
 const goButton = document.getElementById("go");
 const statusLine = document.getElementById("status");
-const results = document.getElementById("results");
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
 
 function setStatus(text, isError = false) {
   statusLine.textContent = text;
@@ -136,6 +142,41 @@ function setStatus(text, isError = false) {
 function filmLabel(film) {
   return film.year ? `${film.title} (${film.year})` : film.title;
 }
+
+// ---- Home: the Daily Challenge headline ----
+
+async function showDaily() {
+  let puzzle = null;
+  try {
+    const response = await fetch("/daily/puzzle");
+    if (response.ok) puzzle = await response.json();
+  } catch { /* the sign still shows, without today's details */ }
+  const foot = puzzle ? `No. ${puzzle.number} · 3 hidden films · 3 guesses each` : "3 hidden films · 3 guesses each";
+  document.getElementById("daily-sign").replaceWith(signBoard([
+    ["small", "Tonight's main feature"],
+    ["huge", "The Daily Challenge"],
+    ["foot", foot],
+  ]));
+  sizeSigns();
+  if (!puzzle) return;
+  const preview = document.getElementById("preview");
+  preview.setAttribute("aria-label", `${puzzle.start.title}, three hidden films, ${puzzle.end.title}`);
+  const end = (film) => {
+    const item = el("li", "end");
+    item.append(el("span", "", film.title));
+    return item;
+  };
+  preview.append(end(puzzle.start));
+  for (let i = 0; i < 3; i++) {
+    const hidden = el("li", "hidden", "?");
+    hidden.setAttribute("aria-hidden", "true");
+    preview.append(hidden);
+  }
+  preview.append(end(puzzle.end));
+  preview.hidden = false;
+}
+
+// ---- Home: the film pickers ----
 
 function setupPicker(key) {
   const input = document.getElementById(key);
@@ -202,17 +243,10 @@ function setupPicker(key) {
   input.addEventListener("blur", close);
 }
 
-function reasonTags(link) {
-  const tags = [];
-  if (link.plot_match !== null) tags.push(`Similar story & feel (${link.plot_match.toFixed(2)})`);
-  if (link.shared_genres.length) tags.push(`Genres: ${link.shared_genres.join(", ")}`);
-  for (const person of link.shared_people) tags.push(`${person.name} (${person.role})`);
-  return tags;
-}
+// ---- Results: two routes between the picks ----
 
-// One request per film pair, shared by every chain that uses the same link.
+// Link text, one request per film pair, shared by both routes.
 const notes = new Map();
-
 function fetchNote(a, b) {
   const key = [a, b].sort().join("_");
   if (!notes.has(key)) {
@@ -223,44 +257,6 @@ function fetchNote(a, b) {
       .catch(() => null));
   }
   return notes.get(key);
-}
-
-// "crime film" -> "crime"; names that aren't "<x> film" stay as they are.
-function genreWord(name) {
-  return name.endsWith(" film") ? name.slice(0, -5) : name;
-}
-
-function joinAnd(items) {
-  return items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : items[0];
-}
-
-// A plain sentence from the evidence, shown until (or instead of) the AI note.
-function fallbackNote(link) {
-  const parts = [];
-  const person = link.shared_people[0];
-  if (person) {
-    const roles = person.role.split(", ");
-    if (roles.includes("cast")) parts.push(`star ${person.name}`);
-    else if (roles.includes("director")) parts.push(`were directed by ${person.name}`);
-    else parts.push(`were written by ${person.name}`);
-  }
-  const words = link.shared_genres.map(genreWord);
-  if (words.length) {
-    const others = words.filter((w) => w !== "drama");
-    const kind = words.includes("drama") && others.length
-      ? `${others[0]} dramas`
-      : `${joinAnd(words.slice(0, 2))} films`;
-    parts.push(`are ${kind}`);
-  }
-  if (!parts.length) return "The two stories have a lot in common.";
-  return `Both ${parts.join(", and both ")}.`;
-}
-
-// Swap in the AI note once it arrives; if there's none, the fallback stays.
-async function addNote(line, a, b) {
-  const note = await fetchNote(a, b);
-  if (typeof note !== "string" || !note) return;
-  line.replaceChildren(el("b", "", "AI note: "), el("span", "", note));
 }
 
 // A random ID for this browser, so picks from one visitor can be capped and
@@ -279,91 +275,148 @@ function visitorId() {
   }
 }
 
+const results = document.getElementById("results");
+const home = document.getElementById("home");
 const thanks = document.getElementById("thanks");
 const picked = new Set();  // "<a>_<b>" pairs already voted on in this page
+let view = null;  // {routes: {A: {side, chain}, B: ...}, shown: "A"|"B", pairKey}
 
-// Chains a and b (best and runner-up) in random left/right order, each with
-// a button; the pick records which was shown on the left and which was chosen.
-function renderPair(chainA, chainB, pairKey) {
+function showHome() {
+  results.hidden = true;
+  home.hidden = false;
+  document.title = "Movie Matcher";
+}
+
+// Two chains, best ("a") and runner-up ("b"). Which one is Route A is random;
+// the pick records it as shown_left, as before.
+function showResults(body) {
   const shownLeft = Math.random() < 0.5 ? "a" : "b";
-  const order = shownLeft === "a" ? [["a", chainA], ["b", chainB]] : [["b", chainB], ["a", chainA]];
-  const pair = el("div", "pair");
-  const buttons = [];
-  order.forEach(([side, chain], i) => {
-    const card = renderChain(chain, i + 1);
-    const button = el("button", "pick", "This one's better");
-    button.type = "button";
-    button.disabled = picked.has(pairKey);
-    button.addEventListener("click", () => sendPick(side, card));
-    buttons.push(button);
-    card.append(button);
-    pair.append(card);
-  });
-  thanks.textContent = picked.has(pairKey) ? "Thanks! Your pick helps train the matcher." : "";
+  const chains = { a: body.chains[0], b: body.chains[1] };
+  const other = shownLeft === "a" ? "b" : "a";
+  view = {
+    pairKey: `${body.a.id}_${body.b.id}`,
+    shownLeft,
+    chains,
+    routes: body.chains.length > 1 ? { A: shownLeft, B: other } : { A: "a" },
+    shown: "A",
+  };
+  document.getElementById("pair-sign").replaceChildren(signBoard([
+    ["big", body.a.title],
+    ["big", `to ${body.b.title}`],
+    ["foot", body.chains.length > 1 ? "Two routes · pick the better one" : "One route found"],
+  ], { tight: true }));
+  home.hidden = true;
+  results.hidden = false;
+  document.title = `${body.a.title} to ${body.b.title} · Movie Matcher`;
+  sizeSigns();
+  thanks.textContent = picked.has(view.pairKey) ? "Thanks! Your pick helps train the matcher." : "";
+  renderRoute();
+  scrollTo(0, 0);
+}
 
-  async function sendPick(chosen, card) {
-    buttons.forEach((b) => { b.disabled = true; });
-    try {
-      const response = await fetch("/prefer", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chain_a: chainA.films.map((f) => f.id),
-          chain_b: chainB.films.map((f) => f.id),
-          shown_left: shownLeft,
-          chosen,
-          visitor_id: visitorId(),
-        }),
-      });
-      if (!response.ok) throw new Error(String(response.status));
-      picked.add(pairKey);
-      card.classList.add("chosen");
-      thanks.textContent = "Thanks! Your pick helps train the matcher.";
-    } catch {
-      buttons.forEach((b) => { b.disabled = false; });
-      thanks.textContent = "Couldn't save your pick. Please try again.";
-    }
+function renderRoute() {
+  const names = Object.keys(view.routes);
+  const tabs = document.getElementById("tabs");
+  tabs.replaceChildren();
+  tabs.hidden = names.length < 2;
+  for (const name of names) {
+    const tab = el("button", "", `Route ${name}`);
+    tab.type = "button";
+    tab.id = `tab-${name}`;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", String(name === view.shown));
+    tab.setAttribute("aria-controls", "route");
+    tab.tabIndex = name === view.shown ? 0 : -1;
+    tab.addEventListener("click", () => { view.shown = name; renderRoute(); });
+    tab.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        view.shown = names[(names.indexOf(name) + 1) % names.length];
+        renderRoute();
+        document.getElementById(`tab-${view.shown}`).focus();
+      }
+    });
+    tabs.append(tab);
   }
-  return pair;
-}
-
-function renderChain(chain, number) {
-  const card = el("article", "card");
-  card.append(el("h2", "", `Option ${number}`));
-
-  const list = el("ol", "chain");
-  chain.films.forEach((film, i) => {
-    const item = el("li", "film");
-    const link = el("a", "", filmLabel(film));
-    link.href = film.wikipedia_url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    item.append(link);
-    if (film.stars.length) item.append(el("div", "stars", film.stars.join(", ")));
-    list.append(item);
-
-    if (i < chain.links.length) {
-      const evidence = chain.links[i];
-      const why = el("li", "why");
-      const line = el("p", "note", fallbackNote(evidence));
-      const details = el("details");
-      details.append(el("summary", "", "Details"));
-      if (evidence.plot_match === null) details.append("Linked by people: ");
-      for (const tag of reasonTags(evidence)) details.append(el("span", "tag", tag));
-      why.append(line, details);
-      list.append(why);
-      addNote(line, film.id, chain.films[i + 1].id);
-    }
+  const panel = document.getElementById("route");
+  panel.setAttribute("aria-labelledby", `tab-${view.shown}`);
+  const chain = view.chains[view.routes[view.shown]];
+  const last = chain.films.length - 1;
+  const films = chain.films.map((film, i) => ({
+    state: i === 0 || i === last ? "endpoint" : "route",
+    content: filmText(film, i === 0 ? "From" : i === last ? "To" : null),
+  }));
+  const links = chain.films.slice(0, -1).map((film, i) => {
+    const text = linkText("…", true);
+    fetchNote(film.id, chain.films[i + 1].id).then((note) => {
+      if (note) { text.textContent = note; text.className = ""; }
+    });
+    return text;
   });
-  card.append(list);
-  return card;
+  panel.replaceChildren(reelStack(films, links));
+  renderActions(names);
+  renderHow(chain);
 }
+
+function renderActions(names) {
+  const better = document.getElementById("better");
+  const other = document.getElementById("other");
+  const comparing = names.length > 1;
+  better.hidden = other.hidden = !comparing;
+  if (!comparing) return;
+  const otherName = names.find((n) => n !== view.shown);
+  better.textContent = `Route ${view.shown} is better`;
+  other.textContent = `See route ${otherName}`;
+  better.disabled = picked.has(view.pairKey);
+  better.onclick = () => sendPick(view.routes[view.shown]);
+  other.onclick = () => { view.shown = otherName; renderRoute(); scrollTo(0, 0); };
+}
+
+async function sendPick(side) {
+  const better = document.getElementById("better");
+  better.disabled = true;
+  try {
+    const response = await fetch("/prefer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chain_a: view.chains.a.films.map((f) => f.id),
+        chain_b: view.chains.b.films.map((f) => f.id),
+        shown_left: view.shownLeft,
+        chosen: side,
+        visitor_id: visitorId(),
+      }),
+    });
+    if (!response.ok) throw new Error(String(response.status));
+    picked.add(view.pairKey);
+    thanks.textContent = "Thanks! Your pick helps train the matcher.";
+  } catch {
+    better.disabled = false;
+    thanks.textContent = "Couldn't save your pick. Please try again.";
+  }
+}
+
+// The evidence behind each link: plot match, shared genres and people.
+function renderHow(chain) {
+  const list = document.getElementById("how-list");
+  list.replaceChildren();
+  chain.links.forEach((link, i) => {
+    const item = el("li");
+    item.append(el("b", "", `${chain.films[i].title} → ${chain.films[i + 1].title}`));
+    const tags = el("div", "tags");
+    if (link.plot_match !== null) tags.append(el("span", "tag", `Story & feel match ${link.plot_match.toFixed(2)}`));
+    if (link.shared_genres.length) tags.append(el("span", "tag", `Genres: ${link.shared_genres.join(", ")}`));
+    for (const person of link.shared_people) tags.append(el("span", "tag", `${person.name} (${person.role})`));
+    if (link.plot_match === null) item.append(el("div", "", "Linked by people only."));
+    item.append(tags);
+    list.append(item);
+  });
+}
+
+document.getElementById("back").addEventListener("click", showHome);
 
 document.getElementById("form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!chosen.a || !chosen.b) return;
-  results.replaceChildren();
-  thanks.textContent = "";
   goButton.disabled = true;
   setStatus("Finding chains…");
   try {
@@ -371,20 +424,15 @@ document.getElementById("form").addEventListener("submit", async (event) => {
     const response = await fetch(`/chain?${params}`);
     const body = await response.json();
     if (!response.ok) {
-      const detail = typeof body.detail === "string" ? body.detail : "Bad request.";
-      setStatus(detail, true);
+      setStatus(typeof body.detail === "string" ? body.detail : "Bad request.", true);
       return;
     }
     if (!body.chains.length) {
       setStatus(`No chain found between ${filmLabel(body.a)} and ${filmLabel(body.b)}.`);
       return;
     }
-    setStatus(`${filmLabel(body.a)} → ${filmLabel(body.b)}`);
-    if (body.chains.length === 1) {
-      results.append(renderChain(body.chains[0], 1));  // nothing to compare
-    } else {
-      results.append(renderPair(body.chains[0], body.chains[1], `${body.a.id}_${body.b.id}`));
-    }
+    setStatus("");
+    showResults(body);
   } catch {
     setStatus("Couldn't reach the server.", true);
   } finally {
@@ -394,6 +442,7 @@ document.getElementById("form").addEventListener("submit", async (event) => {
 
 setupPicker("a");
 setupPicker("b");
+showDaily();
 </script>
 </body>
 </html>

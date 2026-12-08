@@ -17,7 +17,7 @@ EVIDENCE = {
     "shared_genres": ["drama"],
     "shared_people": [{"name": "X", "role": "cast"}],
 }
-GOOD = '{"note": "Both films follow a family held together by loyalty."}'
+GOOD = '{"note": "A family held together by loyalty."}'
 
 
 class FakeLLM:
@@ -41,7 +41,7 @@ def test_valid_note():
     llm = FakeLLM()
     note = explain_link(TOY, GODFATHER, EVIDENCE, llm=llm)
 
-    assert note == "Both films follow a family held together by loyalty."
+    assert note == "A family held together by loyalty."
     assert len(llm.calls) == 1
 
 
@@ -53,13 +53,21 @@ def test_valid_note():
         '{"text": "wrong key"}',
         '{"note": 42}',
         '{"note": ""}',
-        '{"note": "One sentence. A second one. And a third."}',
-        json.dumps({"note": " ".join(["word"] * 41)}),
+        '{"note": "One sentence. A second one."}',
+        json.dumps({"note": " ".join(["word"] * 13)}),
+        json.dumps(
+            {
+                "note": "An extraordinarily long-winded, meandering, overwrought description of crime and family."
+            }
+        ),
         '{"note": "ok", "extra": 1}',
         '{"note": "Both films have a high plot similarity."}',
         '{"note": "These two are similar crime stories."}',
         '{"note": "A match score of 0.73 links them."}',
         '{"note": "They share 80% of their genres."}',
+        '{"note": "Both star Tom Hanks."}',
+        '{"note": "AI note: a family saga."}',
+        '{"note": "With Al Pacino, Robert De Niro, Diane Keaton, John Cazale."}',
     ],
 )
 def test_malformed_reply_gives_none(reply):
@@ -69,7 +77,7 @@ def test_malformed_reply_gives_none(reply):
 
 
 def test_rejected_note_is_retried_once_with_the_reason(caplog):
-    long_note = " ".join(["word"] * 52)
+    long_note = " ".join(["word"] * 15)
     llm = FakeLLM([json.dumps({"note": long_note}), GOOD])
     with caplog.at_level("INFO", logger="src.explain"):
         note = explain_link(TOY, GODFATHER, EVIDENCE, llm=llm)
@@ -79,16 +87,19 @@ def test_rejected_note_is_retried_once_with_the_reason(caplog):
     first, retry = llm.calls[0][1], llm.calls[1][1]
     assert retry.startswith(first)
     assert f"<previous_note>{long_note}</previous_note>" in retry
-    assert "Your previous note was 52 words; rewrite it in at most 40 words" in retry
-    assert "rejected: was 52 words" in caplog.text
+    assert "Your previous note was 15 words; rewrite it in at most 12 words" in retry
+    assert "rejected: was 15 words" in caplog.text
     assert long_note not in caplog.text  # the reason is logged, not the text
 
 
-def test_two_sentences_with_a_year_are_fine():
-    note = (
-        "Both follow a family business under threat. "
-        "Like the 1972 classic, it is about loyalty."
-    )
+def test_a_short_description_with_a_year_is_fine():
+    note = "A family business under threat in 1970s New York."
+    reply = json.dumps({"note": note})
+    assert explain_link(TOY, GODFATHER, EVIDENCE, llm=FakeLLM(reply)) == note
+
+
+def test_initials_are_not_sentence_ends():
+    note = "Starring Samuel L. Jackson as a hitman."
     reply = json.dumps({"note": note})
     assert explain_link(TOY, GODFATHER, EVIDENCE, llm=FakeLLM(reply)) == note
 
@@ -229,7 +240,11 @@ def test_explain_endpoint(client):
     a, b = linked_pair()
     body = client.get("/explain", params={"a": a, "b": b}).json()
 
-    assert body == {"note": json.loads(GOOD)["note"], "cached": False}
+    assert body == {
+        "note": json.loads(GOOD)["note"],
+        "cached": False,
+        "fallback": False,
+    }
     user = client.llm.calls[0][1]
     assert state["graph"]["films"][a]["label"] in user
     assert client.get("/explain", params={"a": b, "b": a}).json()["cached"] is True
@@ -242,7 +257,9 @@ def test_explain_over_limit_is_null_not_error(client):
     response = client.get("/explain", params={"a": a, "b": b})
 
     assert response.status_code == 200
-    assert response.json() == {"note": None, "cached": False}
+    body = response.json()
+    assert body["fallback"] is True and body["note"]  # a plain note, not an error
+    assert not explain.PAIR_WORDS.search(body["note"])
 
 
 def test_explain_unlinked_pair_is_null(client):

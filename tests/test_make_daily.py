@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import make_daily as md
 
 HIDDEN = ["Heat", "Collateral", "Thief"]
-FINE = "Both were directed by Michael Mann."
+FINE = "Directed by Michael Mann."
 
 
 def problems(clue, unknown=()):
@@ -23,9 +23,9 @@ def problems(clue, unknown=()):
 @pytest.mark.parametrize(
     "clue",
     [
-        "Both are fantasy films.",
-        "Both are animated musical films",
-        "both were crime films.",
+        "A fantasy film.",
+        "Animated musical films",
+        "a crime film.",
     ],
 )
 def test_genre_only_clues_are_too_vague(clue):
@@ -33,19 +33,31 @@ def test_genre_only_clues_are_too_vague(clue):
 
 
 def test_a_genre_with_more_is_fine():
-    assert problems("Both are fantasy films about a cursed princess.") == {}
+    assert problems("A fantasy film about a cursed princess.") == {}
 
 
 def test_naming_someone_little_known_is_rejected():
-    clue = "Both feature Frank Welker in the cast."
+    clue = "Featuring Frank Welker in the cast."
     assert problems(clue, unknown=["Frank Welker"]) == {
         0: "named someone players won't know"
     }
     assert problems(clue) == {}  # fine if he were well known
 
 
+@pytest.mark.parametrize(
+    "clue",
+    [
+        "Both follow a hitman.",
+        "The two share a love of jazz.",
+        "In these films, a heist.",
+    ],
+)
+def test_comparing_the_films_is_rejected(clue):
+    assert problems(clue) == {0: 'compared the films ("both"); describe each instead'}
+
+
 def test_naming_a_hidden_film_is_rejected():
-    assert problems("Like Collateral, both follow a hitman.") == {
+    assert problems("Like Collateral, a story of a hitman.") == {
         0: "named a hidden film"
     }
 
@@ -100,3 +112,17 @@ def test_no_puzzle_has_two_films_with_the_same_title():
     for puzzle in load_puzzles(md.OUT)["puzzles"]:
         titles = [normalise(graph["films"][f]["label"]) for f in puzzle["films"]]
         assert len(set(titles)) == 5, puzzle["number"]
+
+
+def test_saved_clues_describe_rather_than_compare():
+    from src.daily import load_puzzles
+
+    for puzzle in load_puzzles(md.OUT)["puzzles"]:
+        for link in puzzle["links"]:
+            assert not md.PAIR_WORDS.search(link["clue"]), (puzzle["number"], link)
+            assert len(link["clue"]) <= md.MAX_CLUE_CHARS, (puzzle["number"], link)
+
+
+def test_long_clues_are_rejected():
+    clue = "A sweeping adventure of extraordinarily determined heroes overcoming impossible odds."
+    assert problems(clue + " Again.") == {0: f"was {len(clue) + 7} characters"}

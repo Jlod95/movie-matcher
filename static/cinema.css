@@ -1,0 +1,197 @@
+/* "Neon picture house" design: shared by every page. The spec and the
+   reference mockups are in docs/design/. Measurements are for a 400px-wide
+   screen; the reel stack scales with the reel diameter --d below that. */
+
+:root {
+  --bg: #1B0B0C;
+  --cream: #F3E6CC;
+  --title: #FFF1D6;
+  --muted: #C9A97A;
+  --dim: #A88E6C;
+  --soft-text: #D8C6A8;
+  --neon: #FFD39A;
+  --amber: #FFC27A;
+  --red: #C8242F;
+  --frame: #2A0F10;
+  --board: #F8F2E4;
+  --board-line: #D9CFBB;
+  --ink: #141010;
+  --rim-endpoint: #E9D3A8;
+  --rim-solved: #6FBF8B;
+  --solved-text: #8FD6A6;
+  --rim-missed: #C8242F;
+  --rim-waiting: #5C3B33;
+  --input-bg: #2A1415;
+  --input-line: #6A4A3A;
+  --rule: #4A2A26;
+  --neon-glow: 0 0 1px #FFF1D6, 0 0 6px rgba(255, 150, 60, .55), 0 0 18px rgba(255, 90, 40, .22);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--cream);
+  font: 14px/1.45 Inter, system-ui, sans-serif;
+}
+a { color: var(--amber); }
+a:hover { color: #FFE2B8; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+[hidden] { display: none !important; }
+
+/* Page column: 344px of content on a 400px screen. */
+.page {
+  max-width: 400px; min-height: 100vh; margin: 0 auto; padding: 28px 0 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+}
+.column { width: min(344px, calc(100vw - 28px)); }
+
+/* Small spaced capitals above titles and between sections. */
+.eyebrow {
+  font-size: 11px; line-height: normal; letter-spacing: .32em; color: var(--muted); font-weight: 600;
+  text-transform: uppercase; text-decoration: none; text-align: center;
+}
+a.eyebrow:hover { color: var(--neon); }
+
+/* Neon script title: warm and subtle, not blown out. */
+.neon {
+  margin: 0; font-family: Yellowtail, cursive; font-weight: 400; font-size: 58px;
+  line-height: 1; color: var(--neon); text-shadow: var(--neon-glow); text-align: center;
+}
+
+/* ---- The sign: a white letter board in a frame of bulbs ----
+   cinema.js sizes each frame to a multiple of 18px both ways so the bulbs run
+   evenly round it; the board sits inside the 18px padding, clear of them. */
+.sign {
+  flex: none; width: 342px; padding: 18px; border-radius: 8px;
+  background:
+    radial-gradient(circle, #FFF8E1 0 1.8px, #FFD27A 3.4px, rgba(255, 196, 96, .45) 4.4px, transparent 6px) 0 0 / 18px 18px,
+    var(--frame);
+}
+.board {
+  height: 100%; background: var(--board); border-radius: 2px;
+  box-shadow: inset 0 0 18px rgba(255, 214, 150, .55);
+  padding: 8px 12px; display: flex; flex-direction: column; justify-content: center;
+  align-items: center; font-family: Anton, Impact, sans-serif; color: var(--ink);
+  text-transform: uppercase; text-align: center;
+}
+.board > * { width: 100%; margin: 0; font-weight: 400; }
+.board > * + * { border-top: 1px solid var(--board-line); }
+.board .small { font-size: 13px; letter-spacing: .18em; padding: 2px 0 3px; line-height: 1.5; }
+.board .big { font-size: 22px; letter-spacing: .04em; padding: 3px 0 2px; line-height: 1.35; }
+.board .huge { font-size: 27px; letter-spacing: .04em; padding: 3px 0 2px; line-height: 1.35; }
+.board.tight { padding: 6px 12px; }
+.board.tight .big { padding: 1px 0 2px; line-height: 1.3; }
+.board .foot { font-size: 12px; letter-spacing: .14em; padding-top: 4px; line-height: 1.5; }
+
+/* ---- Buttons and inputs ---- */
+.btn {
+  height: 44px; padding: 0 18px; border-radius: 22px; border: 1.5px solid var(--input-line);
+  background: transparent; color: var(--soft-text); font: 600 14px Inter, sans-serif;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+}
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-red { border: 0; background: var(--red); color: var(--title); font-weight: 700; letter-spacing: .04em; }
+.btn-amber { border-color: var(--amber); color: var(--neon); }
+.btn-hero {
+  height: 54px; border-radius: 27px; border: 0; background: var(--red); color: var(--title);
+  font: 700 17px Inter, sans-serif; letter-spacing: .02em;
+  box-shadow: 0 0 0 2px var(--amber), 0 0 16px rgba(255, 140, 60, .3);
+}
+.btn-hero:hover { color: #fff; }
+.link-btn {
+  border: 0; background: none; color: var(--amber); font: inherit; cursor: pointer;
+  padding: 6px; text-decoration: underline;
+}
+input.field {
+  height: 44px; width: 100%; border-radius: 22px; border: 1.5px solid var(--input-line);
+  background: var(--input-bg); color: var(--cream); padding: 0 16px; font: 14px Inter, sans-serif;
+}
+input.field::placeholder { color: #9C8468; }
+.picker { position: relative; }
+ul.suggestions {
+  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0;
+  padding: 4px; list-style: none; background: var(--input-bg); text-align: left;
+  border: 1.5px solid var(--input-line); border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5); font-size: 14px; color: var(--cream);
+}
+ul.suggestions:empty { display: none; }
+ul.suggestions li { padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+ul.suggestions li[aria-selected="true"], ul.suggestions li:hover { background: #3E2220; }
+ul.suggestions .year { color: var(--muted); }
+
+/* ---- Reel stack ----
+   Five (or any number of) reels, each D across, each 0.634 D below the last,
+   so neighbours overlap by 0.366 D. Each film's text is centred on its reel;
+   each link's text is centred where two reels overlap. Everything is a
+   fraction of D (measured at D = 372px), so it all scales together. */
+.reels {
+  --d: min(372px, calc(100vw - 28px));
+  --step: calc(var(--d) * .63441);   /* 236px */
+  --rim: calc(var(--d) * .0269);          /* 10px */
+  --dots: calc(var(--d) * .00806);        /* 3px */
+  --dots-inset: calc(var(--d) * .0094);   /* 3.5px */
+  position: relative; list-style: none; margin: 0; padding: 0; flex: none;
+  width: var(--d); height: calc(var(--d) + (var(--n, 5) - 1) * var(--step));
+}
+.reel {
+  --rim-colour: var(--rim-waiting);
+  position: absolute; left: 0; top: calc(var(--i) * var(--step));
+  width: var(--d); height: var(--d);
+}
+/* The rim, then the sprocket holes punched through it. Decorative only. */
+.reel::before, .reel::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.reel::before { inset: 0; border: var(--rim) solid var(--rim-colour); }
+.reel::after { inset: var(--dots-inset); border: var(--dots) dotted var(--bg); }
+.reel.endpoint { --rim-colour: var(--rim-endpoint); }
+.reel.solved { --rim-colour: var(--rim-solved); }
+.reel.missed { --rim-colour: var(--rim-missed); }
+.reel.active { --rim-colour: var(--amber); }
+.reel.active::before { box-shadow: 0 0 14px rgba(255, 170, 90, .25); }
+.reel.route { --rim-colour: var(--amber); }
+
+/* Film text: a 300 x 100 box on the reel's centre. */
+.reel-film {
+  position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: calc(var(--d) * .8065); height: calc(var(--d) * .2688);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 4px; text-align: center;
+}
+.reel-label {
+  font-size: max(10px, calc(var(--d) * .0282)); letter-spacing: .24em; color: var(--muted);
+  font-weight: 600; text-transform: uppercase; display: flex; align-items: center; gap: 6px;
+}
+.reel.solved .reel-label { color: var(--solved-text); font-weight: 700; letter-spacing: .2em; }
+.reel.missed .reel-label { color: #F08A8F; font-weight: 700; letter-spacing: .2em; }
+.reel.active .reel-label { color: var(--amber); font-weight: 700; letter-spacing: .2em; }
+.reel.waiting .reel-label { color: var(--dim); font-weight: 700; letter-spacing: .2em; }
+.reel-title {
+  font-family: Limelight, serif; font-size: calc(var(--d) * .0538); line-height: 1.15;
+  color: var(--title); text-decoration: none;
+}
+a.reel-title:hover { text-decoration: underline; color: var(--title); }
+.reel-year { font-size: max(11px, calc(var(--d) * .0349)); color: var(--muted); }
+
+/* Link text: a 180 x 60 box centred between two reel centres. 80 characters
+   at most, so it stays within 3 lines and clear of both rims. */
+.reel-link {
+  position: absolute; z-index: 2; left: 50%; transform: translateX(-50%);
+  top: calc(var(--i) * var(--step) + var(--d) / 2 + var(--step) / 2 - var(--d) * .0806);
+  width: calc(var(--d) * .4839); height: calc(var(--d) * .1613);
+  display: flex; align-items: center; justify-content: center;
+}
+.reel-link p {
+  margin: 0; text-align: center; font-family: "Libre Baskerville", Georgia, serif;
+  font-style: italic; font-size: calc(var(--d) * .03226); line-height: calc(var(--d) * .04032);
+  color: var(--cream);
+}
+.reel-link p.loading { color: var(--dim); }
+
+/* Footer credit line. */
+.credits { margin-top: auto; font-size: 11px; color: var(--dim); text-align: center; padding: 0 14px; }
+.credits a { color: inherit; }

@@ -94,14 +94,14 @@ def fallback_clue(evidence: dict, hidden_titles: list[str]) -> str:
         person = people[0]
         roles = person["role"].split(", ")
         if "director" in roles:
-            options.append(f"Both were directed by {person['name']}.")
+            options.append(f"Directed by {person['name']}.")
         elif "writer" in roles:
-            options.append(f"Both were written by {person['name']}.")
+            options.append(f"Written by {person['name']}.")
         else:
-            options.append(f"{person['name']} appears in both.")
+            options.append(f"Starring {person['name']}.")
     if genres:
-        options.append(f"Both are {genre_word(genres[0])} films.")
-    options.append("The two share a similar story and feel.")
+        options.append(f"A {genre_word(genres[0])} film.")
+    options.append("A similar story and feel.")
     for clue in options:
         if not leaks(clue, hidden_titles):
             return clue

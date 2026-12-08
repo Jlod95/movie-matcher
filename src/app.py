@@ -27,6 +27,7 @@ from src.daily import (
     GUESSES_PER_SLOT,
     check_guess,
     daily_pool,
+    fallback_clue,
     load_puzzles,
     london_today,
     puzzle_for,
@@ -205,7 +206,8 @@ def client_ip(request: Request) -> str:
 
 @app.get("/explain")
 def explain(a: str, b: str, request: Request) -> dict:
-    """A short AI note on why films a and b go together, or null."""
+    """Link text for films a and b: the AI note, or a plain one from the facts
+    (fallback: true) when there's no AI note."""
     check_id("a", a)
     check_id("b", b)
     if a == b:
@@ -224,10 +226,13 @@ def explain(a: str, b: str, request: Request) -> dict:
             "plot": state["plots"].get(film_id, ""),
         }
 
+    evidence = link_evidence(a, b, link)
     note, cached = state["explainer"].explain(
-        film(a), film(b), link_evidence(a, b, link), client_ip(request)
+        film(a), film(b), evidence, client_ip(request)
     )
-    return {"note": note, "cached": cached}
+    if note is None:
+        return {"note": fallback_clue(evidence, []), "cached": False, "fallback": True}
+    return {"note": note, "cached": cached, "fallback": False}
 
 
 def check_pick(body) -> str | None:

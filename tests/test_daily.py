@@ -51,7 +51,7 @@ def test_fallback_clue_never_names_a_hidden_film():
     }
     clue = fallback_clue(evidence, ["Heat"])
     assert not leaks(clue, ["Heat"])
-    assert clue == "Both are crime films."
+    assert clue == "A crime film."
 
 
 def test_fallback_clue_prefers_a_shared_director():
@@ -59,7 +59,7 @@ def test_fallback_clue_prefers_a_shared_director():
         "shared_genres": ["crime film"],
         "shared_people": [{"name": "Michael Mann", "role": "director, writer"}],
     }
-    assert fallback_clue(evidence, ["Heat"]) == "Both were directed by Michael Mann."
+    assert fallback_clue(evidence, ["Heat"]) == "Directed by Michael Mann."
 
 
 def test_saved_puzzles_never_name_a_hidden_film():

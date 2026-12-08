@@ -11,7 +11,7 @@
    300
   ]
  ],
- "clue_version": "clues-v6",
+ "clue_version": "clues-v8",
  "puzzles": [
   {
    "number": 1,
@@ -25,20 +25,20 @@
    ],
    "links": [
     {
-     "clue": "Both are crime dramas about ambitious outsiders rising through ruthless criminal empires, with violent, operatic storytelling.",
+     "clue": "Al Pacino starring as an ambitious man rising through a violent criminal empire.",
      "source": "llm"
     },
     {
-     "clue": "Both are crime dramas centred on Italian American mafia families, following a young man drawn into the family's violent criminal world.",
+     "clue": "Crime drama about an Italian American mafia family and its violent underworld.",
      "source": "llm"
     },
     {
-     "clue": "Both were directed by Martin Scorsese, who brings a gritty, character-driven style to gangster underworld power struggles.",
+     "clue": "Directed by Martin Scorsese, a gangster crime drama set in New York.",
      "source": "llm"
     },
     {
-     "clue": "Both feature Jim Broadbent in the cast.",
-     "source": "llm"
+     "clue": "A similar story and feel.",
+     "source": "fallback"
     }
    ]
   },
@@ -46,27 +46,27 @@
    "number": 2,
    "date": "2026-12-08",
    "films": [
-    "Q104137",
-    "Q201674",
+    "Q153677",
+    "Q571032",
     "Q104123",
-    "Q72962",
-    "Q42198"
+    "Q183081",
+    "Q223139"
    ],
    "links": [
     {
-     "clue": "Both are gritty dramas about hard men haunted by violence and the moral cost of past brutality.",
+     "clue": "A gunslinging bounty hunter teaming up with a partner for profit.",
      "source": "llm"
     },
     {
-     "clue": "Both are bleak, tense dramas of violent, morally charged stories, with Christopher Walken in a supporting role.",
+     "clue": "Written and directed by Quentin Tarantino, starring Samuel L. Jackson.",
+     "source": "hand"
+    },
+    {
+     "clue": "A bleak, suspenseful crime thriller about hitmen and stolen money.",
      "source": "llm"
     },
     {
-     "clue": "Both are violent crime comedies with dark humor and snappy criminal dialogue, written and directed by Quentin Tarantino.",
-     "source": "llm"
-    },
-    {
-     "clue": "Both are crime thrillers built around heists gone wrong, with morally gray criminals hunted by police.",
+     "clue": "An ordinary man pursued across the country by dangerous men.",
      "source": "llm"
     }
    ],
@@ -85,19 +85,19 @@
    ],
    "links": [
     {
-     "clue": "Both are harrowing true-story war dramas about Jewish civilians surviving the Holocaust in Nazi-occupied Poland.",
+     "clue": "Holocaust-era war drama set in Nazi-occupied Poland.",
      "source": "llm"
     },
     {
-     "clue": "Both are Steven Spielberg-directed true-story dramas centred on a charming, morally complicated man in dangerous situations.",
+     "clue": "Directed by Steven Spielberg.",
+     "source": "llm-retry"
+    },
+    {
+     "clue": "Starring Leonardo DiCaprio.",
      "source": "llm"
     },
     {
-     "clue": "Both films star Leonardo DiCaprio in dramatic stories of young romance against sweeping, high-stakes backdrops.",
-     "source": "llm"
-    },
-    {
-     "clue": "Both are epic films built around grand sea voyages, tragic romance and high-stakes spectacle on the ocean.",
+     "clue": "A big-budget epic sea adventure with tragic romance and spectacle.",
      "source": "llm"
     }
    ]
@@ -115,19 +115,19 @@
    ],
    "links": [
     {
-     "clue": "Both are Disney animated fairy tales featuring a kind heroine, a prince and a magical story.",
+     "clue": "Disney animated fairy tale with a kind heroine and prince.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated musical fairy tales about a royal princess whose life is shaped by magic and family bonds.",
+     "clue": "Animated fairy-tale musical about a princess shaped by magic.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated family comedies with warm humour and heartfelt bonds, featuring Kristen Bell in the voice cast.",
+     "clue": "Animated family comedy with Kristen Bell in the voice cast.",
      "source": "llm"
     },
     {
-     "clue": "Both feature a team of unlikely heroes facing a hidden threat, with a memorable performance from Idris Elba.",
+     "clue": "Starring Idris Elba.",
      "source": "llm"
     }
    ]
@@ -145,19 +145,19 @@
    ],
    "links": [
     {
-     "clue": "Both are animated fantasy films about a young heroine whose strained family relationship drives her into a magical world.",
+     "clue": "Animated fantasy about a young heroine and her strained bond with her mother.",
      "source": "llm"
     },
     {
-     "clue": "Both follow a stubborn young protagonist whose pride leads to a magical transformation and a journey of growing up.",
+     "clue": "Animated tale of a young protagonist transformed by magic while growing up.",
+     "source": "llm-retry"
+    },
+    {
+     "clue": "Animated family drama about a young animal and a bond tested by hostility.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated family dramas about a young animal whose bond with an unexpected companion is tested by hostility.",
-     "source": "llm"
-    },
-    {
-     "clue": "Both are coming-of-age dramas about an unlikely friendship that is tested as the characters grow up, with Kurt Russell in the cast of one.",
+     "clue": "Starring Kurt Russell as a voice cast member.",
      "source": "llm"
     }
    ]
@@ -175,19 +175,19 @@
    ],
    "links": [
     {
-     "clue": "Both feature a hero who wakes up to a larger hidden war and a memorable villain played by Hugo Weaving.",
+     "clue": "A chosen hero learns of a larger hidden war.",
      "source": "llm"
     },
     {
-     "clue": "Both are science fiction thrillers about a lone protagonist uncovering a hidden reality threatening humanity's fate.",
+     "clue": "A hidden reality a lone protagonist must uncover.",
      "source": "llm"
     },
     {
-     "clue": "Both were directed and written by Christopher Nolan and feature Matt Damon and Casey Affleck in the cast.",
+     "clue": "Directed by Christopher Nolan.",
      "source": "llm"
     },
     {
-     "clue": "Both are biographical dramas about brilliant scientists whose work is shaped by government secrets and mounting personal strain.",
+     "clue": "A biographical drama about a brilliant scientist.",
      "source": "llm"
     }
    ]
@@ -205,19 +205,19 @@
    ],
    "links": [
     {
-     "clue": "Both are animated musical films about a loyal dog or cat finding family and friendship in the city.",
+     "clue": "Animated musical about a dog finding a loyal family in the city.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated musical adventures for children, following a cat who bonds with lovable animal companions in a big city.",
+     "clue": "Animated musical adventure for children with lovable street animal companions.",
      "source": "llm"
     },
     {
-     "clue": "Both are whimsical family adventures built around a lovable cat or a fantastical journey.",
+     "clue": "Whimsical family adventure built around a lovable cat.",
      "source": "llm"
     },
     {
-     "clue": "Both star Anne Hathaway as a protagonist drawn into a fantastical or high-stakes world.",
+     "clue": "Starring Anne Hathaway.",
      "source": "llm"
     }
    ]
@@ -235,19 +235,19 @@
    ],
    "links": [
     {
-     "clue": "Both star John Cusack, linking a disaster epic about fleeing catastrophe to a tale of a young woman searching for her lost identity.",
+     "clue": "John Cusack starring as a leading man in a disaster epic.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated Disney fantasy musicals with lighthearted comedy and warm, romantic story arcs.",
+     "clue": "Animated Disney fantasy musical with comedic, lighthearted tone and romance.",
      "source": "llm-retry"
     },
     {
-     "clue": "Both are animated Disney musical fantasies with lighthearted comedy, warm romance, and magical folklore at their heart.",
+     "clue": "Animated Disney fantasy musicals with warm, romantic story arcs.",
      "source": "llm"
     },
     {
-     "clue": "Both are romantic comedies with old-fashioned charm, following a plucky heroine chasing her dreams, and both feature John Goodman in the cast.",
+     "clue": "John Goodman appearing in the cast of a romantic comedy.",
      "source": "llm"
     }
    ]
@@ -265,19 +265,19 @@
    ],
    "links": [
     {
-     "clue": "Both feature Michael Keaton, playing a self-serving character with a sharp, scheming streak.",
+     "clue": "Voiced by Michael Keaton.",
      "source": "llm"
     },
     {
-     "clue": "Both are crime-driven thrillers following a determined investigator, with Gwyneth Paltrow in the cast of each.",
+     "clue": "Starring Gwyneth Paltrow.",
      "source": "llm"
     },
     {
-     "clue": "Both are psychological thrillers that build dread around a disturbing killer and a hidden, unsettling truth.",
-     "source": "llm"
+     "clue": "A psychological thriller built on dread around a disturbing killer.",
+     "source": "llm-retry"
     },
     {
-     "clue": "Both are psychological thrillers built on tense encounters with a killer and a disturbing, twisted mind.",
+     "clue": "Tense, claustrophobic crime thriller built on twisted psychology and dread.",
      "source": "llm"
     }
    ]
@@ -295,20 +295,20 @@
    ],
    "links": [
     {
-     "clue": "Both are sweeping dramas about a restless, charismatic male lead chasing ambition, violence and meaning, starring the same actor.",
+     "clue": "Directed by David Fincher and starring Brad Pitt.",
      "source": "llm"
     },
     {
-     "clue": "Both are epic war dramas about ambitious warriors fighting medieval battles while wrestling with honor, faith and the cost of war, starring the same actor.",
+     "clue": "Starring Orlando Bloom as an ambitious warrior in an epic war drama.",
      "source": "llm"
     },
     {
-     "clue": "Both are sweeping epics where a nobleman caught in religious and political turmoil seeks redemption and justice amid vast battles.",
-     "source": "llm"
+     "clue": "Medieval crusade epic about a nobleman seeking redemption.",
+     "source": "llm-retry"
     },
     {
-     "clue": "Both are ancient-world sword-and-sandal dramas centering on a Hebrew hero whose faith and family are tested under Egyptian or Roman rule.",
-     "source": "llm"
+     "clue": "Ancient epic about a Hebrew hero tested under Roman rule.",
+     "source": "llm-retry"
     }
    ]
   },
@@ -325,19 +325,19 @@
    ],
    "links": [
     {
-     "clue": "Both feature a rugged, headstrong hero on a dangerous mission, and both star Harrison Ford in a lead role.",
+     "clue": "Starring Harrison Ford.",
      "source": "llm"
     },
     {
-     "clue": "Both are Vietnam War dramas showing the brutality and moral collapse of soldiers fighting in the jungle.",
+     "clue": "Vietnam War drama with soldiers in the jungle.",
      "source": "llm"
     },
     {
-     "clue": "Both are gritty war dramas following American infantry squads through combat and the moral doubt it creates.",
+     "clue": "Gritty war drama following American infantry squads in combat.",
      "source": "llm"
     },
     {
-     "clue": "Both are dramas about a reluctant young man, and both star Matt Damon.",
+     "clue": "Starring Matt Damon.",
      "source": "llm"
     }
    ]
@@ -355,19 +355,19 @@
    ],
    "links": [
     {
-     "clue": "Both are heartfelt dramas about a flawed man finding his place in a community through family and perseverance.",
+     "clue": "A drama about a flawed man finding his place in his community.",
      "source": "llm"
     },
     {
-     "clue": "Both follow a young person facing danger and loss, with a strong sense of community and destiny at their heart.",
+     "clue": "Stories of a young person facing danger with a strong sense of destiny.",
      "source": "llm"
     },
     {
-     "clue": "Both are epic adventures where a young or wronged hero battles dark, corrupt forces, and one shared cast member appears.",
+     "clue": "Richard Harris appears in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are epic action films about a powerful hero defending family and people against a tyrannical ruler, starring Russell Crowe.",
+     "clue": "Russell Crowe appears in the cast.",
      "source": "llm"
     }
    ]
@@ -385,20 +385,20 @@
    ],
    "links": [
     {
-     "clue": "Both are animated family comedies where overprotective parents and a heroine-led quest drive the story, with John Cleese in the cast.",
+     "clue": "Animated family comedy with a cast of voiced stars and fantasy worlds.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated family adventures about prehistoric life, where a protective group leaves home to face strange creatures.",
+     "clue": "Animated prehistoric adventure about a group facing strange creatures.",
+     "source": "llm-retry"
+    },
+    {
+     "clue": "Animated family adventure about a loyal companion on a journey far from home.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated family adventures centred on a loyal, lovable companion on a long journey, mixing slapstick with heartfelt family themes.",
-     "source": "llm"
-    },
-    {
-     "clue": "Both are adventure films built around a sea creature and a search across ocean waters.",
-     "source": "llm"
+     "clue": "Sea-set adventure built around a hunt through ocean waters.",
+     "source": "llm-retry"
     }
    ]
   },
@@ -415,19 +415,19 @@
    ],
    "links": [
     {
-     "clue": "Both are big-budget fantasy adventures with quest-driven plots and an actor from Stellan Skarsgård's cast.",
+     "clue": "Big-budget fantasy adventure with a sea-going or godly battle and a quest.",
      "source": "llm"
     },
     {
-     "clue": "Both are Marvel-style superhero adventures where Stan Lee worked as a writer and cast member.",
+     "clue": "Superhero action with fantastical science-fiction ideas and a heroic underdog.",
      "source": "llm"
     },
     {
-     "clue": "Both are sci-fi action spectacles built around futuristic technology and high-stakes robot-driven battles.",
+     "clue": "Big-screen sci-fi spectacle built around futuristic technology and giant robots.",
      "source": "llm"
     },
     {
-     "clue": "Both are science fiction action films about robots or cyborgs waging war across time with explosive showdowns.",
+     "clue": "Science fiction action with giant robots or cyborgs at war across time.",
      "source": "llm"
     }
    ]
@@ -445,19 +445,19 @@
    ],
    "links": [
     {
-     "clue": "Both are action-packed spy and adventure films with high-stakes chases and globe-trotting danger.",
+     "clue": "A high-stakes spy thriller with a globe-trotting chase.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy adventures packed with magic, creatures and quests across distant worlds.",
+     "clue": "A fantasy adventure full of magic, creatures and quests.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy adventures where an ordinary person is pulled into a magical world of strange creatures and witches.",
+     "clue": "An ordinary person pulled into a magical world of creatures and witches.",
      "source": "llm"
     },
     {
-     "clue": "Both are classic fantasy adventures where a young girl stumbles into a whimsical, dreamlike land full of strange characters.",
+     "clue": "A young girl stumbling into a whimsical, dreamlike land of strange characters.",
      "source": "llm"
     }
    ]
@@ -475,19 +475,19 @@
    ],
    "links": [
     {
-     "clue": "Both are comedies built around a lead character working through personal turmoil and recovery with a supporting cast of quirky companions.",
+     "clue": "Starring Bradley Cooper in a leading role.",
      "source": "llm"
     },
     {
-     "clue": "Both are sprawling science fiction adventures featuring a multiverse-scale threat and a family-driven emotional core.",
+     "clue": "Science fiction adventure featuring Michelle Yeoh in the cast.",
      "source": "llm"
     },
     {
-     "clue": "Both are science fiction action films where reality bends across multiple realities and characters' identities are tested by impossible choices.",
+     "clue": "Sci-fi action where reality bends across many parallel worlds.",
      "source": "llm"
     },
     {
-     "clue": "Both are science fiction action films about machines turning against humanity, with relentless robotic pursuers and an apocalyptic war.",
+     "clue": "Machines turning on humanity amid an apocalyptic robot war.",
      "source": "llm"
     }
    ]
@@ -505,20 +505,20 @@
    ],
    "links": [
     {
-     "clue": "Both are comedies about a man trapped in a controlled, artificial world slowly discovering something is wrong.",
+     "clue": "A man trapped in a controlled world who slowly discovers something is off.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy films with a playful, offbeat comic tone and Bill Murray in a memorable supporting role.",
+     "clue": "A fantasy comedy starring Bill Murray in a memorable supporting role.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy dramas about a young creature growing up in the wild, shaped by a parent's loss and lessons of survival.",
+     "clue": "A fantasy drama about a young creature shaped by the loss of a parent.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated coming-of-age stories about a young animal learning responsibility and loss in forest or savanna settings.",
-     "source": "llm"
+     "clue": "An animated coming-of-age story about a young animal learning responsibility.",
+     "source": "llm-retry"
     }
    ]
   },
@@ -535,19 +535,19 @@
    ],
    "links": [
     {
-     "clue": "Both are gritty crime dramas about troubled men trapped in brutal worlds of violence and moral struggle.",
+     "clue": "Gritty drama where a gentle giant faces brutal cruelty behind bars.",
      "source": "llm"
     },
     {
-     "clue": "Both are dramas set largely within a prison, centering on inmates facing harsh treatment and cruelty.",
+     "clue": "Prison drama probing cruelty, punishment and the limits of authority.",
      "source": "llm"
     },
     {
-     "clue": "Both are dark, sweeping dramas about violence and the abuse of power, with brutal action scenes.",
+     "clue": "Dark, violent drama directed by Stanley Kubrick.",
      "source": "llm"
     },
     {
-     "clue": "Both are epic sword-and-sandal films about ancient warriors who fight against a vast empire for their freedom.",
+     "clue": "Epic sword-and-sandal war film about warriors fighting an empire for freedom.",
      "source": "llm"
     }
    ]
@@ -565,19 +565,19 @@
    ],
    "links": [
     {
-     "clue": "Both are dramas about ordinary people trapped by political upheaval and forces beyond their control.",
+     "clue": "A drama about people stranded by war and political upheaval.",
      "source": "llm"
     },
     {
-     "clue": "Both star Tom Hanks in a role as a man stranded and waiting out an unexpected situation.",
+     "clue": "Tom Hanks stars as a lonely, resourceful man trying to find his way back.",
      "source": "llm"
     },
     {
-     "clue": "Both are family-friendly comedies built around a mismatched pair of misfit companions on a fast-paced adventure.",
+     "clue": "Fantasy comedy about a mismatched pair of companions on a fast-paced adventure.",
      "source": "llm"
     },
     {
-     "clue": "Both are family comedies with goofy gags, a lovable troublemaking lead, and an action-packed chase to protect something important.",
+     "clue": "Comedy with goofy energy, action, and a lovable lead causing chaos.",
      "source": "llm"
     }
    ]
@@ -595,19 +595,19 @@
    ],
    "links": [
     {
-     "clue": "Both are animated family comedies built around a lovable animal cast and mismatched friends facing wild adventures.",
+     "clue": "Animated family comedy with a lovable animal cast and heartfelt journeys.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated family adventures about a lonely underdog creature on a perilous prehistoric journey with an unlikely companion.",
+     "clue": "Animated adventure with a lonely underdog and a prehistoric-era journey.",
+     "source": "llm-retry"
+    },
+    {
+     "clue": "Starring Neil Patrick Harris.",
      "source": "llm"
     },
     {
-     "clue": "Both star Neil Patrick Harris in the cast.",
-     "source": "llm"
-    },
-    {
-     "clue": "Both are dark, unsettling dramas about marriages fractured by infidelity, secrets and suspicion.",
+     "clue": "Dark psychological drama about a marriage shaken by secrets and suspicion.",
      "source": "llm"
     }
    ]
@@ -625,19 +625,19 @@
    ],
    "links": [
     {
-     "clue": "Both are gritty action dramas about battle-scarred soldiers pushed to the edge by violence and war.",
+     "clue": "Gritty war action about battle-scarred soldiers pushed to their limits.",
      "source": "llm"
     },
     {
-     "clue": "Both feature a lone, out-of-place protagonist hunted by authorities, and Sylvester Stallone was involved in both as a cast member.",
+     "clue": "Starring Sylvester Stallone.",
      "source": "llm"
     },
     {
-     "clue": "Both are big-budget science fiction action films about humanity fighting alien invaders, with Will Smith in the lead.",
+     "clue": "Aliens threatening humanity, blending sci-fi spectacle with comedy.",
      "source": "llm"
     },
     {
-     "clue": "Both feature Jeff Goldblum in their cast.",
+     "clue": "Starring Jeff Goldblum.",
      "source": "llm"
     }
    ]
@@ -655,19 +655,19 @@
    ],
    "links": [
     {
-     "clue": "Both are action-driven crime stories built around high-speed vehicle chases and underworld intrigue.",
+     "clue": "A high-speed chase across an international espionage plot.",
      "source": "llm"
     },
     {
-     "clue": "Both star Michael Caine, and both follow a clever plot full of rivalry, secrets and a risky scheme.",
+     "clue": "Starring Michael Caine.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy tales of obsession and betrayal, with Andy Serkis in the cast of each.",
+     "clue": "Starring Andy Serkis.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy adventures about a young hero destined for greatness, drawn into a quest for a legendary weapon or ruler.",
+     "clue": "A young hero drawn into a quest for a legendary weapon.",
      "source": "llm"
     }
    ]
@@ -685,20 +685,20 @@
    ],
    "links": [
     {
-     "clue": "Both are Disney-style animated fantasies about small, mistreated characters who learn to trust a guiding friend on a journey.",
+     "clue": "Animated fantasy about a small outcast who learns to trust a loyal friend.",
      "source": "llm"
     },
     {
-     "clue": "Both are fairy-tale fantasies that playfully twist storybook characters and morals with a comedic tone.",
+     "clue": "A wooden puppet fairy tale with a whimsical coming-of-age journey.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated action-comedy adventures with irreverent humor and villains-and-heroes chaos, featuring Julie Andrews in the cast.",
+     "clue": "Animated fairy-tale comedy that twists royalty and storybook morals.",
      "source": "llm"
     },
     {
-     "clue": "Both are action-packed adventures with high-stakes missions and fast-paced chases, and both feature Michelle Yeoh in the cast.",
-     "source": "llm"
+     "clue": "Action-packed spy adventure with high-stakes missions, starring Michelle Yeoh.",
+     "source": "llm-retry"
     }
    ]
   },
@@ -715,19 +715,19 @@
    ],
    "links": [
     {
-     "clue": "Both are crime-driven tales of power, secrets and shadowy conspiracies tied to Vatican intrigue.",
+     "clue": "Vatican intrigue and hidden power struggles at the heart of the story.",
      "source": "llm"
     },
     {
-     "clue": "Both star Tom Hanks as a man facing a race against time and mounting danger.",
+     "clue": "Starring Tom Hanks.",
      "source": "llm"
     },
     {
-     "clue": "Both are adventure stories directed by Robert Zemeckis about ordinary people thrown into extraordinary situations.",
+     "clue": "Directed by Robert Zemeckis.",
      "source": "llm"
     },
     {
-     "clue": "Both are sci-fi adventures about a young inventive teen who travels through time, mixing comedy with family themes.",
+     "clue": "A young inventor who travels through time with a machine.",
      "source": "llm"
     }
    ]
@@ -745,19 +745,19 @@
    ],
    "links": [
     {
-     "clue": "Both are fantasy adventures following a band of unlikely heroes on a perilous quest against dark forces.",
+     "clue": "Fantasy adventure following unlikely heroes on a dangerous quest.",
      "source": "llm"
     },
     {
-     "clue": "Both are fantasy-adventure films about young heroes fighting for survival against powerful, oppressive forces.",
+     "clue": "Young heroes fighting for survival in a rule-bound, oppressive world.",
      "source": "llm"
     },
     {
-     "clue": "Both are gripping dramas where a determined protagonist takes on powerful institutions, with Stanley Tucci in the cast.",
+     "clue": "Starring Stanley Tucci.",
      "source": "llm"
     },
     {
-     "clue": "Both are dramas based on true stories of people who take on powerful institutions and fight for justice.",
+     "clue": "Drama based on true stories of people challenging powerful institutions.",
      "source": "llm"
     }
    ]
@@ -775,20 +775,20 @@
    ],
    "links": [
     {
-     "clue": "Both films feature Alfonso Cuarón, who directed, wrote and acted in one of them, in a gripping, globe-spanning thriller.",
+     "clue": "Thrilling survival story with a famous director returning as writer and actor.",
      "source": "llm"
     },
     {
-     "clue": "Both are tense survival dramas about people stranded in a disaster far from home, with Ed Harris in the cast.",
+     "clue": "A tense space survival drama about astronauts fighting to return home.",
      "source": "llm"
     },
     {
-     "clue": "Both star Tom Hanks as a loyal friend facing danger and struggling to make it back home.",
+     "clue": "Tom Hanks starring as a loyal friend facing danger and trying to get home.",
      "source": "llm"
     },
     {
-     "clue": "Both are comedies about toys discovering the real world and searching for their own identity.",
-     "source": "llm"
+     "clue": "A comedy about toys and the search for identity.",
+     "source": "llm-retry"
     }
    ]
   },
@@ -805,20 +805,20 @@
    ],
    "links": [
     {
-     "clue": "Both films use a bold, inventive premise about memory and the mind, with Elijah Wood appearing in each.",
+     "clue": "A sci-fi story about memory and the bittersweet pull of a past relationship.",
      "source": "llm"
     },
     {
-     "clue": "Both are bittersweet fantasy stories where a protagonist journeys through the workings of their own inner world.",
-     "source": "llm"
+     "clue": "Inside-the-mind fantasy with a bittersweet, emotional comedy drama tone.",
+     "source": "llm-retry"
     },
     {
-     "clue": "Both are coming-of-age family films about a young girl whose inner world reshapes her emotional life.",
-     "source": "llm"
+     "clue": "Coming-of-age fantasy about a girl whose inner emotions shape her life.",
+     "source": "llm-retry"
     },
     {
-     "clue": "Both are animated fantasy adventures about young heroines mastering inherited magic while navigating family and friendship.",
-     "source": "llm"
+     "clue": "Animated fantasy adventure about a young heroine mastering inherited magic.",
+     "source": "llm-retry"
     }
    ]
   },
@@ -835,19 +835,19 @@
    ],
    "links": [
     {
-     "clue": "Both follow a protagonist caught in a web of deceit, with loyalties tested at every turn, and both star Matt Damon.",
+     "clue": "Starring Matt Damon.",
      "source": "llm"
     },
     {
-     "clue": "Both draw on ancient Greek myth, following heroes whose journeys are shaped by gods and their meddling.",
+     "clue": "Ancient Greek myth, with heroes whose journeys are shaped by gods.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated Disney musicals for families, with young heroes who defy the gods or rulers of their worlds to find their place.",
+     "clue": "Animated Disney musical with a young hero defying gods or rulers.",
      "source": "llm"
     },
     {
-     "clue": "Both are musical animated adventures about a young heroine drawn to the sea and a quest that tests her courage.",
+     "clue": "Animated Disney musical about a young heroine drawn to the sea.",
      "source": "llm"
     }
    ]
@@ -865,19 +865,19 @@
    ],
    "links": [
     {
-     "clue": "Both are science fiction action thrillers where a tough, outmatched team fights a relentless alien hunter or swarm in hostile territory.",
+     "clue": "A tough, outmatched team hunted by a relentless alien in hostile territory.",
      "source": "llm"
     },
     {
-     "clue": "Both are science fiction adventures about a damaged future, where a lone robot or survivor faces corporate greed, and Sigourney Weaver stars in both.",
+     "clue": "Starring Sigourney Weaver.",
      "source": "llm"
     },
     {
-     "clue": "Both are science fiction adventures about outsider heroes fighting to protect fragile worlds damaged by greed, and Sigourney Weaver appears in both.",
+     "clue": "Starring Sigourney Weaver.",
      "source": "llm"
     },
     {
-     "clue": "Both star Kate Winslet in drama films centred on human relationships, buried secrets and emotional weight.",
+     "clue": "Starring Kate Winslet.",
      "source": "llm"
     }
    ]
@@ -895,19 +895,19 @@
    ],
    "links": [
     {
-     "clue": "Both star Michael Douglas in the cast, though their worlds could hardly be more different.",
+     "clue": "Starring Michael Douglas.",
      "source": "llm"
     },
     {
-     "clue": "Both are big-budget adventures about heroes facing devastating loss and fighting to restore what was taken.",
+     "clue": "Directed by Jon Favreau, who also acts in it.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated musical comedies about an arrogant royal who must learn humility and responsibility.",
+     "clue": "Animated musical comedy about a spoiled royal learning humility.",
      "source": "llm"
     },
     {
-     "clue": "Both are animated Disney-style musical comedies following a roguish character forced into a jungle journey with a reluctant companion.",
+     "clue": "Animated Disney-style musical comedy with a roguish jungle journey.",
      "source": "llm"
     }
    ]
@@ -925,19 +925,19 @@
    ],
    "links": [
     {
-     "clue": "Both are science fiction adventures where a lone survivor or small crew faces overwhelming odds with resourceful problem-solving.",
+     "clue": "Lone survivor or small crew facing overwhelming odds in space.",
      "source": "llm"
     },
     {
-     "clue": "Both are action-packed space-adventure stories where a young hero steps into a legacy and sacrifice drives the plot, with Chris Pine in the cast.",
+     "clue": "A young hero stepping into a legacy, with a science fiction energy.",
      "source": "llm"
     },
     {
-     "clue": "Both are comedies that play with superhero and horror conventions while centering on a teenage protagonist, with Liev Schreiber in the cast.",
+     "clue": "Starring Liev Schreiber.",
      "source": "llm"
     },
     {
-     "clue": "Both are slasher horror films about a masked killer stalking teenagers in a quiet town, driven by mystery and suspense.",
+     "clue": "A masked killer stalking teenagers in a quiet town.",
      "source": "llm"
     }
    ]
