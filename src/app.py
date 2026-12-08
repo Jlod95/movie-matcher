@@ -348,8 +348,14 @@ async def daily_guess(request: Request) -> dict:
     if not isinstance(guess, str) or not 1 <= len(guess.strip()) <= 200:
         raise HTTPException(400, "guess must be a film ID or title")
     answer_id = daily_by_number(number)["films"][slot + 1]
-    answer = state["graph"]["films"][answer_id]
-    correct = check_guess(guess, answer_id, answer["label"])
+    films = state["graph"]["films"]
+    answer = films[answer_id]
+    # A film picked from the search counts as its title, so a remake or an
+    # original with the same title is right too (The Lion King, 1994 or 2019).
+    guess_text = films[guess]["label"] if guess in films else guess
+    correct = check_guess(guess, answer_id, answer["label"]) or check_guess(
+        guess_text, answer_id, answer["label"]
+    )
     reveal = correct or attempt == GUESSES_PER_SLOT
     return {
         "correct": correct,

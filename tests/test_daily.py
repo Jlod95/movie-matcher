@@ -197,6 +197,21 @@ def test_right_guess_by_title_or_id(client, first_day):
     assert guess(client, first_day["number"], 1, answer).json()["correct"]
 
 
+def test_picking_a_same_titled_film_is_right(client, first_day, monkeypatch):
+    # E.g. the answer is The Lion King (2019) and the player picks the 1994 one.
+    answer = first_day["films"][2]
+    films = state["graph"]["films"]
+    twin = {**films[answer], "id": "Q999999999", "year": 1901}
+    monkeypatch.setitem(films, twin["id"], twin)
+    body = guess(client, first_day["number"], 1, twin["id"]).json()
+    assert body["correct"] and body["answer"]["id"] == answer
+
+
+def test_picking_a_different_film_is_wrong(client, first_day):
+    other = first_day["films"][0]  # the start film: a different title
+    assert not guess(client, first_day["number"], 1, other).json()["correct"]
+
+
 def test_wrong_guess_reveals_only_on_the_last_attempt(client, first_day):
     n = first_day["number"]
     assert guess(client, n, 0, "Not A Real Film", 1).json() == {

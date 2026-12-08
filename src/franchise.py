@@ -1,8 +1,9 @@
 """Which films are sequels or prequels of each other, so a chain never shows
 two of them (no Harry Potter film next to another, or to Fantastic Beasts,
-anywhere in the chain). Films that merely share a studio, a shared universe
-or a character's reboots are not a series: two Pixar films, Iron Man and
-Black Panther, or Batman (1989) and Batman Begins may share a chain.
+anywhere in the chain). Films that merely share a studio or a shared
+universe are not a series: two Pixar films, or Iron Man and Black Panther,
+may share a chain. A character's films across reboots are ("Spider-Man in
+film"): a puzzle with four Spider-Man films is no fun.
 
 A film's series keys are:
   - its Wikidata series (P179) and media franchise (P8345), e.g. "Harry
@@ -11,7 +12,7 @@ A film's series keys are:
     (see NOT_SERIES_WORDS): studio catalogues and lists ("list of Pixar
     films", "BBC's 100 Greatest Films of the 21st Century"), shared universes
     and their sagas and phases ("Marvel Cinematic Universe", "The Infinity
-    Saga"), and a character's films across reboots ("Batman in film");
+    Saga");
   - one key per Wikidata "follows"/"followed by" pair (P155/P156) inside the
     catalogue, e.g. The Rescuers and The Rescuers Down Under. Pairs only, not
     chained: some films use P155 for release order (Best Picture winners);
@@ -42,7 +43,6 @@ NOT_SERIES_WORDS = (
     "universe",
     "saga",
     "phase",
-    " in film",
 )
 NOT_SERIES_NAMES = {"disney renaissance", "family classics", "frontline"}
 

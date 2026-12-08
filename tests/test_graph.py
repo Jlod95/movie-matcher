@@ -411,7 +411,7 @@ def test_studio_catalogues_are_not_series(monkeypatch):  # two Pixar films are f
         ("Marvel Cinematic Universe", True),
         ("The Infinity Saga", True),
         ("Marvel Cinematic Universe Phase Three", True),
-        ("Spider-Man in film", True),
+        ("Spider-Man in film", False),
         ("Harry Potter", False),
         ("Wizarding World", False),
         ("Kung Fu Panda", False),
